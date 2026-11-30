@@ -36,8 +36,12 @@ All prose in this repo must follow the stop-slop skill (`.claude/skills/stop-slo
 ## Commands
 
 - Generate docs: `./_gen/gen.sh`
-- Run Hugo dev server: `hugo server`
-- Build site: `hugo --gc --minify`
+- Run Hugo with the official Docker image, not a locally installed binary. `--pull always` fetches the latest Hugo release on each run. The image carries Dart Sass and Go, which the theme and its Hugo module need. The container runs as your user, so you own the files it writes, and it keeps the module cache in `~/.cache/hugo`.
+- Create the cache folder once: `mkdir -p ~/.cache/hugo`
+- Run Hugo dev server: `docker run --rm --pull always -u "$(id -u):$(id -g)" -v "$PWD":/project -v "$HOME/.cache/hugo":/cache -p 127.0.0.1:1313:1313 ghcr.io/gohugoio/hugo:latest server --bind 0.0.0.0`
+- Build site: `docker run --rm --pull always -u "$(id -u):$(id -g)" -v "$PWD":/project -v "$HOME/.cache/hugo":/cache ghcr.io/gohugoio/hugo:latest --gc --minify`
+- The image is public. If a pull fails with `403 ... incorrect username or password`, Docker sends a stale ghcr.io login: run `docker logout ghcr.io`.
+- If a build fails with `permission denied` in `public/`, an older build left read-only files there: delete `public/` and build again.
 
 ## Git / deployment
 
