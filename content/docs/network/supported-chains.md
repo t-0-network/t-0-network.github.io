@@ -10,7 +10,7 @@ toc: true
 ---
 
 
-The t-0 Network monitors transfers between the unique wallet associated with each member. It currently monitors USDT transfers on the following chains:
+The t-0 Network monitors transfers between member wallets, at most one per member on each chain. It currently monitors USDT transfers on the following chains:
 
 - Ethereum
 - Binance Smart Chain

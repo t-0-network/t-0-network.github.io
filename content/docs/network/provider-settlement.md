@@ -14,7 +14,7 @@ toc: true
 
 When two network members establish a relationship, they create a balance system between them. Similar to the concept of a bank account, a member who requests payouts can fund their USDT balance at a specific payout provider, and use that balance to request a payout.
 
-Each network member has a single wallet address associated with them. This allows the Network to identify settlement transactions (or “balance top-ups”) by monitoring activity between these wallets.
+Each network member has at most one wallet address per supported chain. This allows the Network to identify settlement transactions (or “balance top-ups”) by monitoring activity between these wallets.
 
 While all USDT settlement is peer-to-peer between registered wallets, the Network dictates the possible chains that settlement can be made in, to ensure it is one of [the chains that the Network currently monitors](supported-chains).
 
@@ -43,7 +43,7 @@ Post-settlement can result in better utilisation of stablecoin liquidity due to 
 
 #### While onboarding:
 
-New network member provides t-0 with: a single wallet address they will use to interact with all network members, and the chains which they can support sending and receiving transfers from other members on.
+New network member provides t-0 with: at most one wallet address per supported chain, which they will use to interact with all network members, and the chains which they can support sending and receiving transfers from other members on. In production, t-0 registers these wallets. In the sandbox, the member registers them itself.
 
 #### Before two network members are matched:
 
@@ -51,7 +51,7 @@ t-0 ensures that they are able to settle with each other, sharing at least one s
 
 #### After a match has been made:
 
-t-0 provides both members with the wallet address of the other party.
+t-0 provides both members with the wallet addresses of the other party.
 
 Both members independently discuss how they expect to receive settlement transfers, specifically:
 

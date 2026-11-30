@@ -9,7 +9,7 @@ draft: false
 toc: true
 ---
 
-The T-0 Network is a revolutionary cross-border payment orchestration platform that enables payment providers to facilitate fast, cost-effective international transfers without the traditional complexities of correspondent banking relationships. Unlike legacy systems such as SWIFT, which can take several days to process cross-border payments, the T-0 Network delivers payment settlement in seconds while significantly reducing counterparty risk exposure.
+The T-0 Network is a revolutionary cross-border payment orchestration platform that enables payment providers to facilitate fast, cost-effective international transfers without the traditional complexities of correspondent banking relationships. Unlike legacy systems such as SWIFT, which can take several days to process cross-border payments, the T-0 Network lets a payout reach the recipient in seconds over instant local rails, with less counterparty risk exposure. Providers settle with each other in USDT when the debtor sends the transfer, and the Network does not start or schedule that settlement. It reads the chain and books the transfer.
 
 ## Key Benefits Over Existing Solutions
 The T-0 Network addresses fundamental limitations in traditional cross-border payment systems by providing several critical advantages. Payment providers benefit from dramatically reduced counterparty risk exposure through frequent settlement mechanisms between network participants, eliminating the need to maintain large nostro account balances across multiple jurisdictions. The network enables payment processing in seconds rather than the several days typically required for SWIFT transfers, providing end users with near-instantaneous cross-border payment experiences.
