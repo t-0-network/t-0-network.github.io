@@ -1,6 +1,6 @@
 ---
 weight: 220
-title: "Quote management"
+title: "Quote Management"
 description: "How providers publish FX quotes to the T-0 network for pay-in and pay-out routing."
 icon: "article"
 date: "2025-06-16T12:09:09+02:00"

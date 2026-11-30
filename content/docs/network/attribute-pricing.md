@@ -1,6 +1,6 @@
 ---
 weight: 225
-title: "Attribute-based pricing"
+title: "Attribute-Based Pricing"
 description: "How a Payout Provider sets a different rate for each kind of payment, and what each side sends and receives."
 icon: "article"
 date: "2026-11-30T00:00:00+00:00"
@@ -82,7 +82,7 @@ The network adds the percents and does not multiply them. In the example, +0.30 
 
 A plus percent is a surcharge and lowers the rate. A minus percent is a discount and raises the rate. A percent of zero leaves the rate as it is. The adjustments do not change `fix`.
 
-The network applies the adjustments before it checks the band and picks a provider, as in [Quote management](../quote-management/#how-the-network-picks-a-pay-out-quote). The quotes that a Payout Requester receives reflect these adjustments.
+The network applies the adjustments before it checks the band and picks a provider, as in [Quote Management](../quote-management/#how-the-network-picks-a-pay-out-quote). The quotes that a Payout Requester receives reflect these adjustments.
 
 ## Rules at a glance
 
