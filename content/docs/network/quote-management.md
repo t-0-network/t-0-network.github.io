@@ -169,10 +169,12 @@ A client calls `NetworkService/GetQuote` (or `CreatePayment` directly) with a pa
 
 1. Filters live pay-out quotes to the requested currency and payment method.
 2. Keeps only bands whose cap fits the request: `(pay_out_amount / rate) ≤ max_amount`, or `settlement_amount ≤ max_amount` when the request is given in settlement terms.
-3. For each provider, picks one band from the remaining set: highest `rate` wins, ties break on lowest `fix`, then latest `expiration`.
-4. Returns the best quote overall as `success`, and every provider's winning band as `all_quotes` for client-side comparison.
+3. For each provider, picks one band from the remaining set: the band with the lowest settlement amount for the requester wins, so `fix` counts as well as `rate`. Ties break on the highest pay-out amount, then on the latest `expiration`. In a request given in settlement terms, every band has the same settlement amount, so the highest pay-out amount wins.
+4. Applies the same rule to the quotes that the requester's credit (or pre-deposit) covers, and returns the best of them as `success`. It returns the winning band of each provider with a credit line as `all_quotes`, for client-side comparison.
 
 A quote is **executable** only if the pay-in provider has enough credit (or pre-deposit) against the pay-out provider to cover the settlement amount. Non-executable quotes still appear in `all_quotes` with the exact `prefunding_amount` needed to make them executable. The client can choose to pre-fund and retry.
+
+If the requester's credit covers no quote, `GetQuote` fails with [`REASON_CREDIT_OR_PREDEPOSIT_REQUIRED`](../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteResponse-Failure-Reason), and its `all_quotes` lists the `prefunding_amount` for each provider. `CreatePayment` without a `quote_id` takes the cheapest covered quote. With a pinned `quote_id` that the requester's credit does not cover, `CreatePayment` fails with [`REASON_CREDIT_OR_PREDEPOSIT_REQUIRED`](../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentResponse-Failure-Reason).
 
 ## Pay-in: indicative vs actual rate
 

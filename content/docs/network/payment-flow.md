@@ -63,7 +63,7 @@ Payout Provider streams pay-out quotes to the Network, indicating rates at which
 OFI requests a quote for a specific payment, specifying the amount (either in settlement currency USD or payout currency) and target currency. The request initiates the payment flow.
 
 ### 3. Quote Response
-Network searches the order book for the best available quote that satisfies the required volume. Selection considers both rate competitiveness and available credit limit capacity between counterparties. Response includes the local currency amount, USD settlement amount, and quote ID. Average latency: 20-50 milliseconds.
+Network searches the order book for the best available quote that satisfies the required volume. The Network picks the quote with the lowest settlement amount among the quotes that the OFI's credit covers. Response includes the local currency amount, USD settlement amount, and quote ID. Average latency: 20-50 milliseconds.
 
 ### 4. USDT Settlement Transfer
 The OFI initiates a USDT transfer from their whitelisted wallet to the Payout Provider's whitelisted wallet on a supported blockchain. Settlement is not required per-payment; providers can batch multiple payments into a single settlement transaction to reduce blockchain transaction costs. 
@@ -82,7 +82,7 @@ OFI creates a payment, specifying the payout currency, amount, recipient details
 
 ### 9. Payment Request Processed
 If a quote ID was provided, the Network validates that the quote is still within its validity window and that the specified counterparty has sufficient credit capacity. If either condition fails, the payment is rejected.
-If no quote ID was provided, the Network selects the best available quote based on rate competitiveness and credit capacity. 
+Without a quote ID, the Network takes the quote with the lowest settlement amount among the quotes that the OFI's credit covers. See [how the network picks a pay-out quote](../quote-management/#how-the-network-picks-a-pay-out-quote).
 
 ### 10. Payment Accepted
 Network confirms the payment request is accepted and will be routed to the selected Payout Provider.
@@ -91,7 +91,7 @@ Network confirms the payment request is accepted and will be routed to the selec
 Network sends payout instruction to the Payout Provider including: amount in local currency, USD settlement amount, quote ID, recipient bank account details, and complete travel rule data for compliance validation.
 
 ### 12. Payout Accepted
-Payout Provider responds within 30 seconds indicating acceptance or rejection. If accepted, the provider commits to completing the payout. At this moment of acceptance, settlement amounts are locked in. Provider validates travel rule data against internal AML rules and may reject if suspicious transactions are identified.
+Payout Provider responds within 30 seconds indicating acceptance or rejection. If accepted, the provider commits to completing the payout. The Network locked the settlement and pay-out amounts when it accepted `CreatePayment` in step 10. After that, the Network changes them in one case: a re-quote after a [manual AML approval](../payment-flow-aml/). Provider validates travel rule data against internal AML rules and may reject if suspicious transactions are identified.
 
 ### 13. Credit Usage Notification (to OFI)
 Network decreases the available credit of the OFI at Payout Provider by the USD equivalent of the payout amount.
@@ -103,7 +103,7 @@ Network notifies Payout Provider of the decreased available credit, showing how 
 Payout Provider completes the local currency disbursement through domestic payment rails and reports completion to the Network, including payment receipt details and transaction IDs where available by local rails. Timing varies by jurisdiction: seconds for instant payment systems, up to days for traditional clearing systems.
 
 ### 16. Payment Confirmed
-Network notifies OFI that the payout has been successfully completed. Network charges the payout provider a fee based on the USD equivalent of the transaction amount, recorded in the accounting ledger. This fee is paid separately on a periodic basis.
+Network notifies OFI that the payout has been successfully completed.
 
 ## Payment flow notes
 
