@@ -20,7 +20,7 @@ Each role has a page with the steps it takes:
 
 ## Attributes and values
 
-An attribute is a property of a payment. A value is one answer to an attribute. The network supports two attributes:
+An attribute is a property of a payment. A value is one of the options an attribute can take. The network supports two attributes:
 
 | Attribute           | Value                            | Meaning                                                         |
 |---------------------|----------------------------------|-----------------------------------------------------------------|
@@ -31,7 +31,7 @@ An attribute is a property of a payment. A value is one answer to an attribute. 
 | `PartyRelationship` | `PARTY_RELATIONSHIP_FIRST_PARTY` | The originator and the beneficiary are the same entity.         |
 |                     | `PARTY_RELATIONSHIP_THIRD_PARTY` | The originator and the beneficiary are different entities.      |
 
-These pages use the short names B2B, B2C, C2B, C2C, first party and third party. The API reference holds the full catalog: [`PaymentAttributes`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-PaymentAttributes) lists the attributes, and [`FlowType`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-FlowType) and [`PartyRelationship`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PartyRelationship) list their values.
+First party covers, for example, a person who sends money to their own account in another country. These pages use the short names B2B, B2C, C2B, C2C, first party and third party. The API reference holds the full catalog: [`PaymentAttributes`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-PaymentAttributes) lists the attributes, and [`FlowType`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-FlowType) and [`PartyRelationship`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PartyRelationship) list their values.
 
 ## A provider's table
 
@@ -39,7 +39,7 @@ A Payout Provider agrees with t-0 on one table for each pay-out currency. The ta
 
 ## How adjustments change the rate
 
-A provider's rate is the amount of pay-out currency for one USD. A plus percent is a surcharge: it lowers the provider's rate. A minus percent is a discount: it raises the provider's rate. A percent of zero leaves the rate as it is.
+A provider's rate is the amount of pay-out currency for one USD. A plus percent is a surcharge: the provider gives less pay-out currency for one USD, so its rate goes down. A minus percent is a discount: the provider gives more pay-out currency for one USD, so its rate goes up. A percent of zero leaves the rate as it is.
 
 The network adds up the percents of the values that apply to a payment and applies the sum to the provider's published rate. [Pricing for Payout Providers](../payout-providers/#how-the-network-computes-your-rate) gives the formula and the rounding.
 
@@ -60,7 +60,7 @@ The flowchart shows the steps for one attribute and one provider.
 ```mermaid
 flowchart TD
     A{"Does the provider's table<br>have rows for this attribute?"}
-    A -- No --> B["The network adds no adjustment<br>and keeps the provider on offer"]
+    A -- No --> B["The network adds no adjustment<br>and keeps the provider in the selection"]
     A -- Yes --> C{"Does the request<br>set a value?"}
     C -- Yes --> R["The network takes<br>the value of the request"]
     C -- No --> P{"Does the profile<br>set a value?"}
@@ -70,16 +70,16 @@ flowchart TD
     Q --> E
     E -- Yes --> F["The network applies<br>the percent of that row"]
     D --> F
-    E -- No --> G["The network does not<br>offer this provider"]
+    E -- No --> G["The network leaves<br>this provider out"]
 ```
 
 ### An attribute without rows
 
-If a provider's table has no rows for an attribute, the network offers that provider for any value of the attribute and adds no adjustment for it.
+If a provider's table has no rows for an attribute, the network keeps that provider in the selection for any value of the attribute and adds no adjustment for it.
 
 ### A value without a row
 
-If a provider's table has rows for an attribute but none for the value that applies to a payment, the network does not offer that provider for the payment.
+If a provider's table has rows for an attribute but none for the value that applies to a payment, the network leaves that provider out for the payment.
 
 ## Example
 
@@ -107,12 +107,12 @@ The table has no row for C2B or C2C. The next table shows the values that apply 
 
 ## Who checks a value
 
-The network checks one thing: that a set field names a value that exists. It does not compare a value with the payment data, and it does not derive a value from the payment data.
+The network checks one thing: each value that a request sets must exist in the catalog above. It does not compare a value with the payment data, and it does not derive a value from the payment data.
 
 For the duties of each role, see [What you confirm](../payout-requesters/#what-you-confirm) on the requesters page and [Check the values](../payout-providers/#check-the-values) on the providers page.
 
-## When the network fixes the values
+## When the network locks the values
 
-A quote does not lock the adjustments. The network recomputes the rate when it creates a payment, from the values of the payment and the provider's table in force at that moment.
+The network does not lock the values or the percents at the quote. The network recomputes the rate when it creates a payment, from the values of the payment and the provider's table in force at that moment.
 
 A created payment keeps the values and percents that applied at its creation. A later change to the provider's table or to the Payout Requester's profile does not change it.
