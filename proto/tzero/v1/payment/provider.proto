@@ -248,11 +248,11 @@ message PayoutRequest {
    */
   uint32 pay_in_provider_id = 80 [(buf.validate.field).uint32.gt = 0];
 
-  // Rate and fix for this pay-out, and the adjustment for each attribute value of the payment. Set on every pay-out.
+  // Rate and fix for this pay-out, and the adjustment for each attribute value of the payment.
   // Compare each value with the default for its attribute when the payment was created. A value other than that
   // default was declared for this payment: check it against the payment data. A value equal to that default may be
   // the default itself, which the payment did not declare.
-  PayoutRate payout_rate = 100;
+  PayoutRate payout_rate = 100 [(buf.validate.field).required = true];
 
   TravelRuleData travel_rule_data = 200 [(buf.validate.field).required = true];
 
