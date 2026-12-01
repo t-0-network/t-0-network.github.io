@@ -1,10 +1,10 @@
 ---
 weight: 220
-title: "Quote management"
+title: "Quote Management"
 description: "How providers publish FX quotes to the T-0 network for pay-in and pay-out routing."
 icon: "article"
 date: "2025-06-16T12:09:09+02:00"
-lastmod: "2026-04-22T00:00:00+00:00"
+lastmod: "2026-12-01T00:00:00+00:00"
 draft: false
 toc: true
 ---
@@ -165,7 +165,7 @@ When the provider stops publishing, the network drops the provider from routing 
 
 ## How the network picks a pay-out quote
 
-A client calls `NetworkService/GetQuote` (or `CreatePayment` directly) with a pay-out currency, payment method, and amount. The amount can be specified as the pay-out amount or the settlement amount. The network:
+A client calls `NetworkService/GetQuote` (or `CreatePayment` directly) with a pay-out currency, payment method, and amount. The amount can be specified as the pay-out amount or the settlement amount. Before these steps, the network applies each Payout Provider's [attribute adjustments](../attribute-pricing/overview/#how-adjustments-change-the-rate) to its rate. The network:
 
 1. Filters live pay-out quotes to the requested currency and payment method.
 2. Keeps only bands whose cap fits the request: `(pay_out_amount / rate) ≤ max_amount`, or `settlement_amount ≤ max_amount` when the request is given in settlement terms.
