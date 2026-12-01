@@ -15,7 +15,7 @@ Following successful KYB approval, providers must complete several technical int
 
 - Public key of that key pair
 - Webhook URL
-- Settlement wallets, at most one per [supported chain](../supported-chains/). Ethereum and Binance Smart Chain wallets use `0x` addresses, and a TRON wallet uses a TRON address that starts with `T`.
+- Settlement wallets, at most one per [supported chain](../supported-chains/)
 
 In the sandbox, the provider registers its wallets itself. In production, t-0 registers them. This registration establishes the provider's digital identity and enables secure communication and settlement operations.
 
