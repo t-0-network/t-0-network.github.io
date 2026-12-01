@@ -52,6 +52,9 @@ With values other than those of `GetQuote`, the payment can exceed the band of t
 If the Payout Provider finds a wrong value, it rejects the payout. You receive `UpdatePayment` with `Failed`, the reason `REASON_REJECTED_BY_BENEFICIARY`, and the wrong attribute named in `details`. The network does not re-quote the payment.
 
 Send the corrected payment as a new payment with a new `payment_client_id`. A `CreatePayment` under the old `payment_client_id` creates no payment. The network returns the failed payment, or fails the call with `AlreadyExists` if a value you set differs from the value that adjusted the failed payment's rate.
+
+## Flow diagram
+
 ```mermaid
 sequenceDiagram
     actor PR as Payout Requester

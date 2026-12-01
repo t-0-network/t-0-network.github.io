@@ -75,6 +75,8 @@ If a value is wrong, answer the `PayOut` with `Failed` and name the attribute in
 
 You approve a payment after a manual AML check with `CompleteManualAmlCheck`, and the network sends no new `PayOut`. If the network answers with `CompleteManualAmlCheckResponse.Approved`, its `payout_rate` carries the new `rate` and `fix` and the same `attributes` as the `PayOut`. The network builds the new `rate` from your current published rate and the percents of the payment, as the [formula](#how-the-network-computes-your-rate) shows. A later change to your table does not reach the payment ([When the network fixes the values](../overview/#when-the-network-fixes-the-values)).
 
+## Flow diagram
+
 ```mermaid
 sequenceDiagram
     participant N as Network
@@ -87,6 +89,7 @@ sequenceDiagram
         PP-->>N: Accepted
     else A value is wrong
         PP-->>N: Failed(details)
+        Note over N: The network fails the payment<br>and tells the Payout Requester
     else A manual AML check is needed
         PP-->>N: ManualAmlCheck
         PP->>+N: CompleteManualAmlCheck(Approved)
