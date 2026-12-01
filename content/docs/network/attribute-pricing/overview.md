@@ -35,7 +35,7 @@ First party covers, for example, a person who sends money to their own account i
 
 ## A provider's table
 
-A Payout Provider agrees with t-0 on one table for each pay-out currency. The table gives a percent for each value that the provider accepts and marks one value of each attribute as the default for that attribute. In a pay-out currency without a table, the network uses the provider's published rate as it is.
+A Payout Provider agrees with t-0 on one table for each pay-out currency. The table gives a percent for each value that the provider accepts. For each attribute with rows, the table marks one value as the default. In a pay-out currency without a table, the network uses the provider's published rate as it is.
 
 ## How adjustments change the rate
 
@@ -107,7 +107,7 @@ The table has no row for C2B or C2C. The next table shows the values that apply 
 
 ## Who checks a value
 
-The network checks one thing: each value that a request sets must exist in the catalog above. It does not compare a value with the payment data, and it does not derive a value from the payment data.
+The network checks one thing: that each value in a request is one of the values in [Attributes and values](#attributes-and-values). It does not compare a value with the payment data, and it does not derive a value from the payment data.
 
 For the duties of each role, see [What you confirm](../payout-requesters/#what-you-confirm) on the requesters page and [Check the values](../payout-providers/#check-the-values) on the providers page.
 
@@ -115,4 +115,4 @@ For the duties of each role, see [What you confirm](../payout-requesters/#what-y
 
 The network does not lock the values or the percents at the quote. The network recomputes the rate when it creates a payment, from the values of the payment and the provider's table in force at that moment.
 
-A created payment keeps the values and percents that applied at its creation. A later change to the provider's table or to the Payout Requester's profile does not change it.
+A created payment keeps the values and percents that applied at its creation. A later change to the provider's table or to the Payout Requester's profile does not change it. A manual AML approval can change the rate of a payment but keeps its percents ([After a manual AML approval](../payout-providers/#after-a-manual-aml-approval)).

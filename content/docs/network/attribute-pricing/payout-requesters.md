@@ -16,9 +16,9 @@ As a Payout Requester, you tell the network the attribute values of a payment. Y
 t-0 sets your profile, and the network has no API for it. Ask t-0 to set or change it. A profile helps you in two cases:
 
 - If your integration sends no `attributes`, the network uses the values of your profile, not each provider's default.
-- `QuoteService.GetQuotes` shows rates at the values of your profile ([Quotes](#quotes)).
+- `QuoteService.GetQuotes` computes its rates with the values of your profile ([Quotes](#quotes)).
 
-A value in a request overrides the profile for that request ([Where a value comes from](../overview/#where-a-value-comes-from)). The same profile applies in each pay-out currency. A change to the profile applies to the quotes and payments that the network creates after it ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+A value in a request overrides the profile for that request ([Where a value comes from](../overview/#where-a-value-comes-from)). The same profile applies in each pay-out currency. A change to the profile applies to the quotes and payments that the network creates after the change ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
 
 ## What you confirm
 
@@ -26,7 +26,7 @@ You are responsible for each value you declare: the values you send in a request
 
 ## Quotes
 
-`QuoteService.GetQuotes` takes no `attributes`. It shows indicative rates at the values of your profile. For an attribute that your profile leaves out, it uses each provider's default.
+`QuoteService.GetQuotes` takes no `attributes`. It returns indicative rates that the network computes with the values of your profile. For an attribute that your profile leaves out, it uses each provider's default.
 
 For a quote on an amount, call `GetQuote` with `attributes`. Each field of `attributes` is optional. If you set a field to `UNSPECIFIED` or to a number outside its enum, the network fails the call with `InvalidArgument`. This fragment of a `GetQuoteRequest`, in protobuf text format, declares B2B and first party:
 
@@ -37,7 +37,7 @@ attributes {
 }
 ```
 
-t-0 adds new attributes and values in releases of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach). An older SDK cannot send a new attribute. For that attribute, the network uses the value of your profile, or each provider's default if your profile has none.
+t-0 adds new attributes and values in releases of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach). An older SDK cannot send a new attribute or a new value. For a new attribute, the network uses the value of your profile, or each provider's default if your profile has none.
 
 The network leaves out a provider that has [no row for a value](../overview/#a-value-without-a-row) that applies. `GetQuotes` uses the values of your profile, and the values in a `GetQuote` request override the profile, so the two calls can list different providers. If no provider remains, `GetQuote` fails with [`REASON_QUOTE_NOT_FOUND`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteResponse-Failure-Reason).
 
@@ -45,15 +45,15 @@ The network leaves out a provider that has [no row for a value](../overview/#a-v
 
 Send the same `attributes` to `CreatePayment` as to `GetQuote`. The network does not reuse the `attributes` of `GetQuote` for the payment, so include them in `CreatePayment`. A `CreatePayment` without `attributes` falls back to your profile and the defaults ([Where a value comes from](../overview/#where-a-value-comes-from)).
 
-If you send other values to `CreatePayment` than to `GetQuote`, the network computes a new rate, and the payment can exceed the band of the pinned quote, and the call fails with `REASON_AMOUNT_EXCEEDS_QUOTE_BAND`. If the provider of the pinned quote has no row for one of the values, the call fails with `REASON_QUOTE_NOT_FOUND`. Without a `quote_id`, the call fails with `REASON_QUOTE_NOT_FOUND` if no provider accepts the values. See [`CreatePaymentResponse.Failure.Reason`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentResponse-Failure-Reason).
+If you send other values to `CreatePayment` than to `GetQuote`, the network computes a new rate. If the payment then exceeds the band of the quote that `quote_id` names, the call fails with `REASON_AMOUNT_EXCEEDS_QUOTE_BAND`. If the provider of that quote has no row for one of the values, the call fails with `REASON_QUOTE_NOT_FOUND`. Without a `quote_id`, the call fails with `REASON_QUOTE_NOT_FOUND` if no provider accepts the values. See [`CreatePaymentResponse.Failure.Reason`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentResponse-Failure-Reason).
 
-A change to the provider's table between the two calls can change the rate with the same `attributes`. A new surcharge can push a pinned payment over its band, and the call fails with `REASON_AMOUNT_EXCEEDS_QUOTE_BAND` ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+A change to the provider's table between the two calls can change the rate with the same `attributes`. If a new surcharge pushes the payment over the band of its quote, the call fails with `REASON_AMOUNT_EXCEEDS_QUOTE_BAND` ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
 
 ## When a provider rejects a value
 
 If the Payout Provider finds a wrong value that you declared, it rejects the payout. You receive `UpdatePayment` with `Failed` and the reason `REASON_REJECTED_BY_BENEFICIARY`. The same reason covers other rejections of the payout, so read `details`: the provider names the wrong attribute there, for example `flow_type`. `details` is free text.
 
-The rejection ends the payment, and the network does not re-quote it. Send the corrected payment as a new payment with a new `payment_client_id`. Do not reuse the old `payment_client_id`: the network creates no new payment under it. It returns the failed payment, or fails the call with `AlreadyExists` if you set an attribute to a different value than the one the network applied to the failed payment.
+The rejection ends the payment, and the network does not re-quote it. Send the corrected payment as a new payment with a new `payment_client_id`. Do not reuse the old `payment_client_id`: the network creates no new payment under it. The network compares each attribute that the request sets with the value it applied to the failed payment. If none differs, it returns the failed payment. If one differs, it fails the call with `AlreadyExists`.
 
 ## Flow diagram
 

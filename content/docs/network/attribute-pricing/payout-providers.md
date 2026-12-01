@@ -13,7 +13,7 @@ As a Payout Provider, you agree with t-0 on a percent for each kind of payment, 
 
 ## Agree on a table
 
-Agree with t-0 on a table for each pay-out currency: a percent for each value that you accept, and one default for each attribute. t-0 enters the table into the network. A table change applies to the quotes and payments that the network creates after it ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+Agree with t-0 on a table for each pay-out currency: a percent for each value that you accept, and one default for each attribute that has rows. t-0 enters the table into the network. A change to your table applies to the quotes and payments that the network creates after the change ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
 
 The network applies your default to each payment that declares no value for the attribute. Pick a default whose percent you accept for any such payment. To refuse a value of an attribute in your table, leave out the row of that value ([A value without a row](../overview/#a-value-without-a-row)). To accept any value of an attribute with no adjustment, leave out all its rows ([An attribute without rows](../overview/#an-attribute-without-rows)).
 
@@ -51,7 +51,7 @@ A published rate of 0.306512 at +0.40 % gives 0.305285952, and the network round
 | `fix`        | The `fix` of your quote. The adjustments do not change it.                                                                                    |
 | `attributes` | One entry for each attribute of your table: the value that applied and its percent, a percent of zero included. Empty if you had no table for the pay-out currency when the network created the payment. |
 
-The network sends no entry for an attribute without rows in your table. To receive the value of such an attribute with no adjustment, agree on rows at 0.00 % instead: with them, the network sends an entry with the value, and you can check it.
+The network sends no entry for an attribute without rows in your table. To receive the value of such an attribute and keep your rate unchanged, agree with t-0 on a row at 0.00 % for each value of the attribute, and on a default. The network sends an entry with the value, and you can check it.
 
 `payout_rate` does not carry your published rate. Look it up by `PayoutRequest.client_quote_id` in the quotes you published.
 
@@ -69,7 +69,7 @@ For the row "B2B, third party (default)" of the example, `payout_rate` holds:
 Check the values before you answer the `PayOut`. For each entry in `attributes`, look up your default for that attribute in the table in force at the creation of the payment, not in a later one.
 
 - A value that differs from that default came from a declaration, in the request or in the Payout Requester's profile. Check it against the payment data, such as the travel rule data.
-- A value equal to that default may be your default itself, which the payment did not declare. The Payout Requester does not confirm your default: it is your own assumption.
+- A value equal to that default may be your default itself, which the payment did not declare, and `payout_rate` does not show which. Treat such a value as your own assumption: the Payout Requester does not confirm your default.
 
 The person type in the travel rule data does not settle the flow type on its own: a natural person can be a sole trader who acts as a business.
 
@@ -77,7 +77,7 @@ If a declared value is wrong, answer the `PayOut` with `Failed` and name the att
 
 ## After a manual AML approval
 
-After a manual AML check, you approve the payment with `CompleteManualAmlCheck`. The network sends no second `PayOut`. If it answers with `CompleteManualAmlCheckResponse.Approved`, its `payout_rate` carries the new `rate` and `fix` and the same `attributes` as the `PayOut`. The network takes the rate of the quote that `pay_out_client_quote_id` names and applies the percents of the payment with the same [formula](#how-the-network-computes-your-rate). The network keeps those percents if t-0 changes your table during the AML check ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+After a manual AML check, you approve the payment with `CompleteManualAmlCheck`. The network sends no second `PayOut`. If the network answers with `CompleteManualAmlCheckResponse.Approved`, the response carries a `payout_rate` with a recomputed `rate` and `fix` and the same `attributes` as the `PayOut`. The network takes the rate of the quote that `pay_out_client_quote_id` names, which can differ from the quote of the `PayOut`, and applies the percents of the payment with the same [formula](#how-the-network-computes-your-rate). The network keeps those percents if t-0 changes your table during the AML check ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
 
 ## Flow diagram
 
