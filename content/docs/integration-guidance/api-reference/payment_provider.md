@@ -300,7 +300,7 @@ One attribute value of the payment and the adjustment for it.
 | amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | amount in currency of the payout This is the amount that should be paid out to the recipient. |
 | payout_details | [tzero.v1.common.PaymentDetails](../common_payment_method/#tzero-v1-common-PaymentDetails) | optional | Payment details specifying how the payout should be made (bank transfer, crypto transfer, etc.). |
 | pay_in_provider_id | [uint32](../scalar/#uint32) |  | ID of the Payout Requester that initiated the payout. |
-| payout_rate | [PayoutRate](#tzero-v1-payment-PayoutRate) |  | Rate and fix for this pay-out, and the adjustment for each attribute value of the payment. Set on every pay-out. Compare each value with the default for its attribute when the payment was created. A value other than that default was declared for this payment: check it against the payment data. A value equal to that default may be the default itself, which the payment did not declare. |
+| payout_rate | [PayoutRate](#tzero-v1-payment-PayoutRate) |  | Rate and fix for this pay-out, and the adjustment for each attribute value of the payment. Compare each value with the default for its attribute when the payment was created. A value other than that default was declared for this payment: check it against the payment data. A value equal to that default may be the default itself, which the payment did not declare. |
 | travel_rule_data | [PayoutRequest.TravelRuleData](#tzero-v1-payment-PayoutRequest-TravelRuleData) |  |  |
 
 

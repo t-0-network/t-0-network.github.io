@@ -115,7 +115,7 @@ Request to create a new payment intent.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| external_reference | [string](../scalar/#string) |  | Provider-supplied unique identifier for this payment intent. Used for idempotency - subsequent requests with the same external_reference return the first response; another currency or amount fails with ALREADY_EXISTS. Should be unique per Collection Requester. |
+| external_reference | [string](../scalar/#string) |  | Provider-supplied unique identifier for this payment intent. Used for idempotency - subsequent requests with the same external_reference return the first response; another currency or amount fails with ALREADY_EXISTS, and so does a travel_rule_data.beneficiary_provider_legal_entity_id other than the legal entity the intent was created for. Should be unique per Collection Requester. |
 | currency | [string](../scalar/#string) |  | Pay-in currency code in ISO 4217 format. The currency that the end-user will pay in. |
 | amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Pay-in amount in the specified currency. The exact fiat amount the end-user should pay. At most 2 decimal places and 14 integer digits; trailing zeros are allowed; otherwise InvalidArgument. |
 | travel_rule_data | [CreatePaymentIntentRequest.TravelRuleData](#tzero-v1-payment_intent-CreatePaymentIntentRequest-TravelRuleData) |  | Travel rule compliance data. Required for regulatory compliance under FATF guidelines. |
@@ -136,6 +136,7 @@ Travel rule data containing originator information.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | The natural or legal person or legal arrangement who is identified as the receiver of the requested payment. |
+| beneficiary_provider_legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Collection Requester. Required only when the provider has more than one. |
 | payer | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | optional | Optional travel rule data of the payer |
 
 

@@ -367,8 +367,9 @@ message CreatePaymentIntentRequest {
   /**
    * Provider-supplied unique identifier for this payment intent.
    * Used for idempotency - subsequent requests with the same external_reference
-   * return the first response; another currency or amount fails with ALREADY_EXISTS.
-   * Should be unique per Collection Requester.
+   * return the first response; another currency or amount fails with ALREADY_EXISTS,
+   * and so does a travel_rule_data.beneficiary_provider_legal_entity_id other than the
+   * legal entity the intent was created for. Should be unique per Collection Requester.
    */
   string external_reference = 10 [(buf.validate.field).string = {
     min_len: 1
@@ -419,6 +420,11 @@ message CreatePaymentIntentRequest {
      * as the receiver of the requested payment.
      */
     repeated ivms101.Person beneficiary = 10 [(buf.validate.field).repeated.min_items = 1];
+
+    /**
+     * Legal entity of the Collection Requester. Required only when the provider has more than one.
+     */
+    optional uint32 beneficiary_provider_legal_entity_id = 30 [(buf.validate.field).uint32.gt = 0];
 
     /**
      * Optional travel rule data of the payer
