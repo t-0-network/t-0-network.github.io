@@ -73,7 +73,7 @@ If a value is wrong, answer the `PayOut` with `Failed` and name the attribute in
 
 ## After a manual AML approval
 
-You approve a payment after a manual AML check with `CompleteManualAmlCheck`, and the network sends no new `PayOut`. If the network answers with `CompleteManualAmlCheckResponse.Approved`, its `payout_rate` carries the new `rate` and `fix` and the same `attributes` as the `PayOut` ([When the network fixes the values](../overview/#when-the-network-fixes-the-values)).
+You approve a payment after a manual AML check with `CompleteManualAmlCheck`, and the network sends no new `PayOut`. If the network answers with `CompleteManualAmlCheckResponse.Approved`, its `payout_rate` carries the new `rate` and `fix` and the same `attributes` as the `PayOut`. The network builds the new `rate` from your current published rate and the percents of the payment, as the [formula](#how-the-network-computes-your-rate) shows. A later change to your table does not reach the payment ([When the network fixes the values](../overview/#when-the-network-fixes-the-values)).
 
 ```mermaid
 sequenceDiagram

@@ -53,9 +53,7 @@ For each Payout Provider, the network picks one value for each attribute in that
 2. the Payout Requester's profile;
 3. the provider's default.
 
-A profile holds the values that t-0 agrees on with a Payout Requester: at most one value for each attribute. A value in the request overrides the profile. [Pricing for Payout Requesters](../payout-requesters/#your-profile) explains what a profile gives a Payout Requester.
-
-If neither the request nor the profile sets an attribute, each provider applies its own default, so two providers can apply different values.
+A profile holds the values that t-0 agrees on with a Payout Requester: at most one value for each attribute. [Pricing for Payout Requesters](../payout-requesters/#your-profile) explains what a profile gives a Payout Requester. Each provider has its own defaults, so two providers can apply different values to the same payment.
 
 The flowchart shows the steps for one attribute and one provider.
 
@@ -118,5 +116,3 @@ For the duties of each role, see [What you confirm](../payout-requesters/#what-y
 A quote does not lock the adjustments. The network recomputes the rate when it creates a payment, from the values of the payment and the provider's table in force at that moment.
 
 A created payment keeps the values and percents that applied at its creation. A later change to the provider's table or to the Payout Requester's profile does not change it.
-
-After a [manual AML approval](../../payment-flow-aml/), the network takes the provider's current published rate and applies the percents of the payment to it.
