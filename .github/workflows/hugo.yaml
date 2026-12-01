@@ -66,8 +66,9 @@ jobs:
           key: hugo-modules-${{ hashFiles('go.sum') }}
           restore-keys: hugo-modules-
 
-      # The same image as the local commands in CLAUDE.md: the latest Hugo
-      # release, with Dart Sass and Go for the theme module.
+      # The same image as the local commands in CLAUDE.md: Hugo v0.170.1, with
+      # Dart Sass and Go for the theme module. Hugo v0.171.0 removed .Site.Data,
+      # and the lotusdocs theme still uses it.
       - name: Build with Hugo
         env:
           HUGO_PARAMS_EGRESS_IP_SANDBOX: ${{ vars.EGRESS_IP_SANDBOX }}
@@ -81,7 +82,7 @@ jobs:
           mkdir -p /tmp/hugo_cache
           args=(--gc --minify)
           if [ -n "$BASE_URL" ]; then args+=(--baseURL "$BASE_URL/"); fi
-          docker run --rm --pull always \
+          docker run --rm \
             -u "$(id -u):$(id -g)" \
             -v "$PWD":/project \
             -v /tmp/hugo_cache:/cache \
@@ -92,7 +93,7 @@ jobs:
             -e HUGO_PARAMS_API_DOMAIN_PRODUCTION \
             -e HUGO_PARAMS_APP_API_DOMAIN_SANDBOX \
             -e HUGO_PARAMS_APP_API_DOMAIN_PRODUCTION \
-            ghcr.io/gohugoio/hugo:latest \
+            ghcr.io/gohugoio/hugo:v0.170.1 \
             "${args[@]}"
 
       - name: Upload artifact
