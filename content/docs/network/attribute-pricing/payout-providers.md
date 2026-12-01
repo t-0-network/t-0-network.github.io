@@ -71,7 +71,7 @@ Check the values before you answer the `PayOut`. For each entry in `attributes`,
 - A value that differs from that default came from a declaration, in the request or in the Payout Requester's profile. Check it against the payment data, such as the travel rule data.
 - A value equal to that default may be your default itself, which the payment did not declare, and `payout_rate` does not show which. Treat such a value as your own assumption: the Payout Requester does not confirm your default.
 
-The person type in the travel rule data does not settle the flow type on its own: a natural person can be a sole trader who acts as a business.
+To check the flow type, compare it with the person types of the originator and the beneficiary in the travel rule data, following the mapping in [Attributes and values](../overview/#attributes-and-values).
 
 If a declared value is wrong, answer the `PayOut` with `Failed` and name the attribute in `details`, for example `flow_type`. The network fails the payment and passes `details` on to the Payout Requester. For what the network checks, see [Who checks a value](../overview/#who-checks-a-value).
 

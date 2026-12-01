@@ -31,6 +31,8 @@ An attribute is a property of a payment. A value is one of the options an attrib
 | `PartyRelationship` | `PARTY_RELATIONSHIP_FIRST_PARTY` | The originator and the beneficiary are the same entity.         |
 |                     | `PARTY_RELATIONSHIP_THIRD_PARTY` | The originator and the beneficiary are different entities.      |
 
+For the flow type, a business is a legal person in the travel rule data, and a consumer is a natural person. A sole trader is a natural person and counts as a consumer, so a payout to a sole trader is B2C or C2C.
+
 First party covers, for example, a person who sends money to their own account in another country. These pages use the short names B2B, B2C, C2B, C2C, first party and third party. The API reference holds the full catalog: [`PaymentAttributes`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-PaymentAttributes) lists the attributes, and [`FlowType`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-FlowType) and [`PartyRelationship`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PartyRelationship) list their values.
 
 ## A provider's table
