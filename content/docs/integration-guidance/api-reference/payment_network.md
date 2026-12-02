@@ -478,8 +478,8 @@ agreed for it, is correct; the Payout Provider checks it against the payment dat
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| flow_type | [FlowType](../payment_provider/#tzero-v1-payment-FlowType) | optional |  |
-| party_relationship | [PartyRelationship](../payment_provider/#tzero-v1-payment-PartyRelationship) | optional |  |
+| flow_type | [tzero.v1.common.FlowType](../scalar/#tzero-v1-common-FlowType) | optional |  |
+| party_relationship | [tzero.v1.common.PartyRelationship](../scalar/#tzero-v1-common-PartyRelationship) | optional |  |
 
 
 
