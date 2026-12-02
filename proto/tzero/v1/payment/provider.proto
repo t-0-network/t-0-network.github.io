@@ -2,12 +2,12 @@ syntax = "proto3";
 
 package tzero.v1.payment;
 
+import "tzero/v1/common/payment_attribute.proto";
 import "tzero/v1/common/payment_method.proto";
 import "tzero/v1/common/payment_receipt.proto";
 import "tzero/v1/common/common.proto";
 import "tzero/v1/common/timeout.proto";
 import "ivms101/v1/ivms/ivms101.proto";
-import "google/protobuf/descriptor.proto";
 import "google/protobuf/timestamp.proto";
 import "buf/validate/validate.proto";
 
@@ -308,8 +308,8 @@ message PayoutRate {
     // The attribute and its value.
     oneof value {
       option (buf.validate.oneof).required = true;
-      FlowType flow_type = 20 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
-      PartyRelationship party_relationship = 30 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+      tzero.v1.common.FlowType flow_type = 20 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+      tzero.v1.common.PartyRelationship party_relationship = 30 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
     }
   }
 }
@@ -572,39 +572,4 @@ message ApprovePaymentQuoteResponse {
   }
   message Accepted {}
   message Rejected {}
-}
-
-// payment_attribute_id marks an enum as a payment attribute and gives the attribute its id.
-// An id is never changed and never given to another enum. No request or response carries it.
-extend google.protobuf.EnumOptions {
-  int32 payment_attribute_id = 60030;
-}
-
-// The originator type and then the beneficiary type of a payment. Each is a business (B) or a consumer (C);
-// a consumer is a private person.
-// A value never changes its meaning; a new meaning gets a new value.
-enum FlowType {
-  option (payment_attribute_id) = 1000;
-
-  FLOW_TYPE_UNSPECIFIED = 0;
-  // The originator is a business and the beneficiary is a business.
-  FLOW_TYPE_B2B = 10;
-  // The originator is a business and the beneficiary is a consumer.
-  FLOW_TYPE_B2C = 20;
-  // The originator is a consumer and the beneficiary is a business.
-  FLOW_TYPE_C2B = 30;
-  // The originator is a consumer and the beneficiary is a consumer.
-  FLOW_TYPE_C2C = 40;
-}
-
-// Whether the originator and the beneficiary of a payment are the same entity.
-// A value never changes its meaning; a new meaning gets a new value.
-enum PartyRelationship {
-  option (payment_attribute_id) = 2000;
-
-  PARTY_RELATIONSHIP_UNSPECIFIED = 0;
-  // The originator and the beneficiary are the same entity.
-  PARTY_RELATIONSHIP_FIRST_PARTY = 10;
-  // The originator and the beneficiary are different entities.
-  PARTY_RELATIONSHIP_THIRD_PARTY = 20;
 }

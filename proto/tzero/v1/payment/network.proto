@@ -4,6 +4,7 @@ package tzero.v1.payment;
 
 import "tzero/v1/common/common.proto";
 import "tzero/v1/common/timeout.proto";
+import "tzero/v1/common/payment_attribute.proto";
 import "tzero/v1/common/payment_method.proto";
 import "tzero/v1/common/payment_receipt.proto";
 import "tzero/v1/payment/provider.proto";
@@ -144,8 +145,8 @@ message UpdateQuoteResponse {}
  * agreed for it, is correct; the Payout Provider checks it against the payment data and can reject the pay-out.
  */
 message PaymentAttributes {
-  optional FlowType flow_type = 10 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
-  optional PartyRelationship party_relationship = 20 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  optional tzero.v1.common.FlowType flow_type = 10 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
+  optional tzero.v1.common.PartyRelationship party_relationship = 20 [(buf.validate.field).enum = {defined_only: true, not_in: [0]}];
 }
 
 message GetQuoteRequest {
