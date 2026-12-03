@@ -68,7 +68,7 @@ For the row "B2B, third party (default)" of the example, `payout_rate` holds:
 
 Check the values before you answer the `PayOut`. For each entry in `attributes`, look up your default for that attribute in the table in force at the creation of the payment, not in a later one.
 
-- A value that differs from that default came from a declaration, in the request or in the Payout Requester's profile. Check it against the payment data, such as the travel rule data.
+- The Payout Requester declared each value that differs from that default. Check such a value against the payment data, such as the travel rule data.
 - A value equal to that default may be your default itself, which the payment did not declare, and `payout_rate` does not show which. Treat such a value as your own assumption: the Payout Requester does not confirm your default.
 
 To check the flow type, compare it with the person types of the originator and the beneficiary in the travel rule data, following the mapping in [Attributes and values](../overview/#attributes-and-values).

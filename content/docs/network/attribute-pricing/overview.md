@@ -49,13 +49,7 @@ The network applies the adjustments before it checks the band and picks a provid
 
 ## Where a value comes from
 
-For each Payout Provider, the network picks one value for each attribute in that provider's table. It takes the value from the first of these sources that has one:
-
-1. the request;
-2. the Payout Requester's profile;
-3. the provider's default.
-
-A profile holds the values that t-0 agrees on with a Payout Requester: at most one value for each attribute. [Pricing for Payout Requesters](../payout-requesters/#your-profile) explains what a profile gives a Payout Requester. Each provider has its own defaults, so two providers can apply different values to the same payment.
+For each Payout Provider, the network picks one value for each attribute in that provider's table. If the request sets a value, the network takes it. If the request sets none, the network takes the provider's default. Each provider has its own defaults, so two providers can apply different values to the same payment.
 
 The flowchart shows the steps for one attribute and one provider.
 
@@ -65,11 +59,8 @@ flowchart TD
     A -- No --> B["The network adds no adjustment<br>and keeps the provider in the selection"]
     A -- Yes --> C{"Does the request<br>set a value?"}
     C -- Yes --> R["The network takes<br>the value of the request"]
-    C -- No --> P{"Does the profile<br>set a value?"}
-    P -- Yes --> Q["The network takes<br>the value of the profile"]
-    P -- No --> D["The network takes<br>the provider's default"]
+    C -- No --> D["The network takes<br>the provider's default"]
     R --> E{"Does the table have<br>a row for the value?"}
-    Q --> E
     E -- Yes --> F["The network applies<br>the percent of that row"]
     D --> F
     E -- No --> G["The network leaves<br>this provider out"]
@@ -96,14 +87,12 @@ A Payout Provider pays out BRL and agrees on this table with t-0:
 
 The table has no row for C2B or C2C. The next table shows the values that apply to different payments and whether the network offers this provider.
 
-| The request sets  | The profile sets | Values that apply                    | Sum of percents | Offered                       |
-|-------------------|------------------|--------------------------------------|----------------:|-------------------------------|
-| nothing           | nothing          | B2C (default), third party (default) |         +0.40 % | yes                           |
-| B2B               | nothing          | B2B, third party (default)           |         +0.10 % | yes                           |
-| B2B, first party  | nothing          | B2B, first party                     |          0.00 % | yes                           |
-| nothing           | B2B              | B2B, third party (default)           |         +0.10 % | yes                           |
-| B2C               | B2B              | B2C, third party (default)           |         +0.40 % | yes                           |
-| C2B or C2C        | nothing          | C2B or C2C                           |             n/a | no: the table has no row for it |
+| The request sets  | Values that apply                    | Sum of percents | Offered                         |
+|-------------------|--------------------------------------|----------------:|---------------------------------|
+| nothing           | B2C (default), third party (default) |         +0.40 % | yes                             |
+| B2B               | B2B, third party (default)           |         +0.10 % | yes                             |
+| B2B, first party  | B2B, first party                     |          0.00 % | yes                             |
+| C2B or C2C        | C2B or C2C                           |             n/a | no: the table has no row for it |
 
 [Pricing for Payout Providers](../payout-providers/#how-the-network-computes-your-rate) shows the provider's rate for these rows.
 
@@ -117,4 +106,4 @@ For the duties of each role, see [What you confirm](../payout-requesters/#what-y
 
 The network does not lock the values or the percents at the quote. The network recomputes the rate when it creates a payment, from the values of the payment and the provider's table in force at that moment.
 
-A created payment keeps the values and percents that applied at its creation. A later change to the provider's table or to the Payout Requester's profile does not change it. A manual AML approval can change the rate of a payment but keeps its percents ([After a manual AML approval](../payout-providers/#after-a-manual-aml-approval)).
+A created payment keeps the values and percents that applied at its creation. A later change to the provider's table does not change it. A manual AML approval can change the rate of a payment but keeps its percents ([After a manual AML approval](../payout-providers/#after-a-manual-aml-approval)).
