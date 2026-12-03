@@ -58,7 +58,7 @@ message PaymentIntentUpdateRequest {
   message FundsReceived {
     /**
      * The settlement amount credited to the Collection Requester's balance.
-     * This is calculated as: (payment_amount / rate) - fix
+     * This is calculated as: (payment_amount / rate, rounded down to the cent) - fix
      *
      * Note: Fees are NOT deducted from this amount. Fees are tracked
      * separately and settled in periodic fee settlements.
@@ -98,7 +98,7 @@ message PaymentIntentUpdateRequest {
     /**
      * Flat USD surcharge retained by the Collection Provider per transfer.
      * Already subtracted from settlement_amount.
-     * Settlement is computed as (payment_amount / rate) - fix.
+     * Settlement is computed as (payment_amount / rate, rounded down to the cent) - fix.
      */
     tzero.v1.common.Decimal fix = 70 [(buf.validate.field).cel = {
       message: "fix must be non-negative"

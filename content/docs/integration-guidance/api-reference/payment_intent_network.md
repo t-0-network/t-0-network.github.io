@@ -81,9 +81,9 @@ with settlement details.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The settlement amount in USD that the Collection Provider owes the Collection Requester for this payment intent. Locked from the chosen quote at confirm-time as (payment_amount / rate) − fix. |
+| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The settlement amount in USD that the Collection Provider owes the Collection Requester for this payment intent. Locked from the chosen quote at confirm-time as (payment_amount / rate, rounded down to the cent) − fix. |
 | rate | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | USD/<pay-in currency> exchange rate locked in for this settlement. Matches the rate forwarded to the Collection Requester in PaymentIntentUpdate.FundsReceived. |
-| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Flat USD charge retained by the Collection Provider per transfer, already subtracted from settlement_amount. Settlement is computed as (payment_amount / rate) − fix. |
+| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Flat USD charge retained by the Collection Provider per transfer, already subtracted from settlement_amount. Settlement is computed as (payment_amount / rate, rounded down to the cent) − fix. |
 
 
 
@@ -272,7 +272,7 @@ Represents an indicative quote from a Collection Provider.
 | payment_method | [tzero.v1.common.PaymentMethodType](../common_payment_method/#tzero-v1-common-PaymentMethodType) |  | The payment method type (e.g., SEPA, SWIFT, mobile money). |
 | provider_id | [uint32](../scalar/#uint32) |  | The T-0 provider ID of the Collection Provider offering this quote. |
 | indicative_rate | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Indicative exchange rate USD/XXX (base currency is always USD).  Note: This is indicative only. The actual rate is determined when the Collection Provider calls ConfirmFundsReceived |
-| indicative_fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Indicative fixed charge in USD retained by the Collection Provider per transfer. Settlement is calculated as (amount / indicative_rate) - indicative_fix. Indicative only: the actual fix is locked in at ConfirmFundsReceived time. |
+| indicative_fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Indicative fixed charge in USD retained by the Collection Provider per transfer. Settlement is calculated as (amount / indicative_rate, rounded down to the cent) - indicative_fix. Indicative only: the actual fix is locked in at ConfirmFundsReceived time. |
 
 
 
@@ -444,7 +444,7 @@ Base currency is always USD, so the quotes are always in USD/currency format.
 | client_quote_id | [string](../scalar/#string) |  | unique client generated id for this band |
 | max_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Maximum amount of USD this band applies to. |
 | rate | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | USD/currency rate. At most 6 decimal places and 6 integer digits; trailing zeros are allowed; otherwise InvalidArgument. |
-| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | optional | Fixed charge in USD retained by the Collection Provider per transfer. Covers flat operational costs that do not scale with amount (wire fees, rail fees, compliance checks). Subtracted from the settlement amount: settlement = (amount / rate) - fix. Defaults to 0 when absent — no fixed charge applied. |
+| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | optional | Fixed charge in USD retained by the Collection Provider per transfer. Covers flat operational costs that do not scale with amount (wire fees, rail fees, compliance checks). Subtracted from the settlement amount: settlement = (amount / rate, rounded down to the cent) - fix. Defaults to 0 when absent — no fixed charge applied. |
 
 
 
@@ -478,7 +478,7 @@ This message has no fields defined.
 | REJECT_REASON_CONFIRMATION_CODE_MISMATCH | 10 |  |
 | REJECT_REASON_NO_ACTIVE_QUOTE | 20 |  |
 | REJECT_REASON_PROVIDER_NOT_ALLOWED | 30 |  |
-| REJECT_REASON_AMOUNT_TOO_SMALL | 40 | The pay-in amount would yield a zero or negative settlement to the Collection Requester (pay_in / rate − fix) at every active quote. |
+| REJECT_REASON_AMOUNT_TOO_SMALL | 40 | The pay-in amount would yield a zero or negative settlement to the Collection Requester ((pay_in / rate, rounded down to the cent) − fix) at every active quote. |
 | REJECT_REASON_NO_VALID_OFFER | 50 | The requested payment method was not offered on this intent — either the intent was rejected at creation, or no valid payment details were returned for the method. Retry with a method from the returned options. |
 | REJECT_REASON_TRANSACTION_REFERENCE_ALREADY_USED | 60 | Transaction_reference is already attached to a different pay-in with the same payment_method. References must be unique per payment_method; retry with a fresh transaction_reference, or treat the prior pay-in as the authoritative confirmation. |
 

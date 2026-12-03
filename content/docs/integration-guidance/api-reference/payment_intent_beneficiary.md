@@ -57,13 +57,13 @@ Notification that funds were received from the payer by the Collection Provider.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The settlement amount credited to the Collection Requester's balance. This is calculated as: (payment_amount / rate) - fix  Note: Fees are NOT deducted from this amount. Fees are tracked separately and settled in periodic fee settlements. |
+| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The settlement amount credited to the Collection Requester's balance. This is calculated as: (payment_amount / rate, rounded down to the cent) - fix  Note: Fees are NOT deducted from this amount. Fees are tracked separately and settled in periodic fee settlements. |
 | rate | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The exchange rate used for settlement. |
 | payment_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | The fiat amount received from the end-user. Matches the amount originally requested in CreatePaymentIntent. |
 | payment_method | [tzero.v1.common.PaymentMethodType](../common_payment_method/#tzero-v1-common-PaymentMethodType) |  | The payment method used for the pay-in |
 | transaction_reference | [string](../scalar/#string) |  | Pay-in's rail-native reference (SEPA EndToEndId, SWIFT UETR, PIX e2e_id), forwarded from ConfirmFundsReceived. Reconcile against the Collection Requester's records; serves as the anchor for dispute resolution. |
 | travel_rule_data | [PaymentIntentUpdateRequest.FundsReceived.TravelRuleData](#tzero-v1-payment_intent-PaymentIntentUpdateRequest-FundsReceived-TravelRuleData) |  | Travel rule data of the Collection Provider's legal entity that received the funds. |
-| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Flat USD surcharge retained by the Collection Provider per transfer. Already subtracted from settlement_amount. Settlement is computed as (payment_amount / rate) - fix. |
+| fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Flat USD surcharge retained by the Collection Provider per transfer. Already subtracted from settlement_amount. Settlement is computed as (payment_amount / rate, rounded down to the cent) - fix. |
 | pay_in_provider_id | [uint32](../scalar/#uint32) |  | The Collection Provider that collected the funds — the counterparty whose balance moved against this intent. Distinguishes providers that share a payment method. |
 
 
