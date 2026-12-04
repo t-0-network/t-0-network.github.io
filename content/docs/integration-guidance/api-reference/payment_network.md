@@ -191,6 +191,7 @@ This message has no fields defined.
 | originator | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person that requests payment with the Payout Requester |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
 | originator_provider_legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Payout Requester. Required only when the provider has more than one. |
+| payment_purpose | [PaymentPurpose](../payment_provider/#tzero-v1-payment-PaymentPurpose) | optional | Why the payment is made and how the beneficiary is related to the originator. Passed to the payout provider unchanged. |
 
 
 
@@ -346,6 +347,7 @@ This message has no fields defined.
 | pay_out_method | [tzero.v1.common.PaymentMethodType](../common_payment_method/#tzero-v1-common-PaymentMethodType) |  | payment method to use for the payout, e.g. bank transfer, card, etc. |
 | quote_type | [QuoteType](#tzero-v1-payment-QuoteType) |  | type of the quote, e.g. real-time |
 | attributes | [PaymentAttributes](#tzero-v1-payment-PaymentAttributes) |  | Attribute values the quote's rate is adjusted for. |
+| ccp_id | [uint32](../scalar/#uint32) | optional | Central Counterparty (CCP) to route the payment through: the quotes are those of the Payout Providers reachable through it, and the credit is the Payout Requester's limit at the CCP. |
 
 
 
@@ -361,9 +363,9 @@ This message has no fields defined.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| success | [GetQuoteResponse.Success](#tzero-v1-payment-GetQuoteResponse-Success) |  | A suitable quote was found for the provided parameters, with available credit or pre-settlement option. Use the returned quoteId to call CreatePayment. |
+| success | [GetQuoteResponse.Success](#tzero-v1-payment-GetQuoteResponse-Success) |  | A suitable quote was found for the provided parameters, with available credit or pre-settlement option. Without ccp_id, use the returned quote_id to call CreatePayment. |
 | failure | [GetQuoteResponse.Failure](#tzero-v1-payment-GetQuoteResponse-Failure) |  | No quote can serve the request. The reason says why. |
-| all_quotes | [GetQuoteResponse.ProviderQuote](#tzero-v1-payment-GetQuoteResponse-ProviderQuote) | repeated | The best quote of each provider with a credit line, for the requested amount. Returned with both success and failure. |
+| all_quotes | [GetQuoteResponse.ProviderQuote](#tzero-v1-payment-GetQuoteResponse-ProviderQuote) | repeated | The best quote for the requested amount of each provider with a credit line; with ccp_id, of each provider reachable through the CCP. Returned with both success and failure. |
 
 
 
@@ -390,19 +392,20 @@ This message has no fields defined.
 <a name="tzero-v1-payment-GetQuoteResponse-ProviderQuote"></a>
 
 ### GetQuoteResponse.ProviderQuote
-Best quote for each provider with a credit line configured.
+Best quote of one provider.
 Contains settlement status and calculated amounts for the payment request.
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| quote_id | [QuoteId](#tzero-v1-payment-QuoteId) |  | Quote identification - can be used to initiate payment |
+| quote_id | [QuoteId](#tzero-v1-payment-QuoteId) |  | Quote identification |
 | rate | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Exchange rate: USD/pay_out_currency |
 | expiration | [google.protobuf.Timestamp](../scalar/#google-protobuf-Timestamp) |  | Quote validity period |
 | pay_out_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Payout amount in payout currency |
 | settlement | [GetQuoteResponse.ProviderQuote.Settlement](#tzero-v1-payment-GetQuoteResponse-ProviderQuote-Settlement) |  | Settlement details for this quote |
-| executable | [bool](../scalar/#bool) |  | Indicates payment can be initiated with this quote immediately and no pre-funding is required |
+| executable | [bool](../scalar/#bool) |  | True when no pre-funding is required and ccp_limit_exceeded is false. A payment can then be initiated with this quote immediately, except with ccp_id: CreatePayment takes no CCP. |
 | fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Fixed charge in USD per transfer for this provider's quote. |
+| ccp_limit_exceeded | [bool](../scalar/#bool) |  | True when the CCP's limit at this Payout Provider does not cover the amount; prefunding does not change that. Always false without ccp_id. |
 
 
 
@@ -413,14 +416,14 @@ Contains settlement status and calculated amounts for the payment request.
 <a name="tzero-v1-payment-GetQuoteResponse-ProviderQuote-Settlement"></a>
 
 ### GetQuoteResponse.ProviderQuote.Settlement
-Settlement details between the Payout Requester and the Payout Provider.
-All amounts are in USD (settlement currency).
+Settlement details between the Payout Requester and its creditor: the Payout Provider, or the
+CCP for a request with ccp_id. All amounts are in USD (settlement currency).
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Settlement amount required for this payment |
-| credit_limit | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Total credit limit from payout provider |
+| credit_limit | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Total credit limit from the creditor |
 | total_used | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Total amount used from credit line (completed + reserved) |
 | prefunding_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Additional funding needed before this quote can be executed |
 
@@ -600,9 +603,10 @@ This message has no fields defined.
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | REASON_UNSPECIFIED | 0 |  |
-| REASON_QUOTE_NOT_FOUND | 10 | No quote fits the currency, payment method and amount, no credit line exists, or no Payout Provider takes the payment's attribute values. |
-| REASON_CREDIT_OR_PREDEPOSIT_REQUIRED | 20 | Quotes exist, but no credit line covers the amount. all_quotes shows the prefunding each provider needs. |
+| REASON_QUOTE_NOT_FOUND | 10 | No quote fits the currency, payment method and amount, no credit line exists, no Payout Provider is reachable through the CCP, or no Payout Provider takes the payment's attribute values. |
+| REASON_CREDIT_OR_PREDEPOSIT_REQUIRED | 20 | Quotes exist, but no credit line covers the amount. all_quotes shows the prefunding each quote needs. |
 | REASON_AMOUNT_TOO_SMALL | 30 | The settlement_amount is too small to pay out anything after the quote's fix. Retry with a larger settlement_amount. |
+| REASON_CCP_LIMIT_EXCEEDED | 40 | Quotes exist, but each has ccp_limit_exceeded set. Retry later or with a smaller amount. |
 
 
 
