@@ -49,3 +49,7 @@
     border: 1px solid var(--btn-primary-border) !important;
     color: var(--btn-primary-color) !important;
 }
+
+// lotusdocs has no hook for extra styles. This file already overrides the
+// theme's copy, so it pulls in the styles of the generated API reference.
+@import "api-reference";

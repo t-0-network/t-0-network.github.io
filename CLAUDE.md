@@ -13,7 +13,18 @@ Hugo-based documentation site for t-0 network. API reference docs are auto-gener
 - The `PAGES` array in `gen.sh` is the single source of truth for which proto files to document. `ALL_PROTOS` is derived from it.
 - A `PAGES` entry is `proto|title|weight|subdir`. The optional `subdir` puts the page in a sub-section of the API reference (e.g. `end-client-kyb`), which needs its own hand-written `_index.md`.
 - `protoc-gen-doc` passes no custom proto options to the template. `gen.sh` reads `(network_mandatory) = true` from the proto source and prefixes the Description cell of those enum rows with **Network mandatory.** The option must sit on the same line as the enum value, or `gen.sh` misses it.
-- CI workflow (`.github/workflows/generate.yaml`) auto-generates docs on PRs that touch `proto/` or `content/docs/`
+- CI workflow (`.github/workflows/generate.yaml`) auto-generates docs on PRs that touch `proto/`, `content/docs/` or `_gen/`
+
+### Page layout
+
+- A page for a file with services shows each service with a `Method | Description` table. A section per method follows in proto order: the method on h3, then its request and its response on h4, each in its own box. The heading shows the type name alone, with `stream ` before it for a streaming side. Below each of them come the message and enum types of the same file that it uses, on h5, depth first in field order. Types of other files stay links.
+- The template wraps a method in `div.api-method` and a request or response in `div.api-message`. `assets/docs/scss/custom/components/_api-reference.scss` styles them: a rule above each method, a framed box per message, and muted h5 headings for nested types. lotusdocs has no hook for extra styles, so `_backgrounds.scss`, which already overrides the theme's copy, imports that file.
+- A method section prints each type once, so the walk stops on recursive types. A type that several methods use appears in each of them.
+- The template puts the legacy type anchor (`<a name="pkg-Type">`) on the first appearance of the type on the page only, so each anchor stays unique. Each copy inside a method also gets `<method anchor>--<type anchor>`, and links inside the method section point to that copy.
+- "Other types" lists the types of the file that no method reaches, so their anchors survive. The template skips the heading when no such type exists.
+- A page for a file without services keeps the flat list of messages and enums on h3.
+- Hugo shows h2 and h3 in the "On this page" panel, so a service page lists its services and methods there.
+- Keep each enum row in the shape `| NAME | NUMBER | description |`: the `network_mandatory` sed in `gen.sh` matches it.
 
 ### Cross-file type links
 
@@ -24,7 +35,7 @@ Each proto file becomes its own markdown page. The template resolves type refere
 
 The mechanism uses placeholder markers in the template that get resolved by `gen.sh`:
 1. Template uses `%%ACTIVE_FILE%%` to filter — only renders types from the current proto file
-2. For each type reference, the template scans all files to find where it's defined
+2. The template indexes the messages and enums of all files by full name and looks up each type reference there
 3. Cross-file refs emit `%%FILEREF:<file_anchor>%%` markers, scalar refs emit `%%SCALAR%%`
 4. `gen.sh` post-processes with sed to replace markers with relative Hugo URLs (`../slug/`)
 5. `gen.sh` builds the FILEREF sed script per page from the same `PAGES` array, mapping `anchor(proto_path)` -> `../slug/`. A page in a sub-section climbs one more level per path part, so it links `../../slug/` and `../../scalar/`, and a target in a sub-section adds `subdir/` before its slug.

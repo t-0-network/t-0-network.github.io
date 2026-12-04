@@ -8,78 +8,205 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
-{{- range .Files}}{{if eq .Name "%%ACTIVE_FILE%%"}}
-{{range .Services}}
-<a name="{{.FullName | anchor}}"></a>
+{{- /*
+  Page layout:
+  - A file with services: per service a method table, then a section per method
+    (div.api-method) with its request and response, each in a box (div.api-message).
+    Each box expands the message and enum types of this file that the request or
+    response reaches, depth first in field order. The styles for these classes
+    live in assets/docs/scss/custom/components/_api-reference.scss.
+    "Other types" lists the types of this file that no method reaches.
+  - A file without services: a flat list of its messages and enums.
+  The legacy anchor of a type (<a name="pkg-Type">) goes on its first appearance
+  on the page only. Each copy inside a method also gets "<method anchor>--<type anchor>",
+  and links inside the method section point to that copy.
+*/ -}}
 
-## {{.Name}}
-{{.Description}}
+{{- /* Index every message and enum of every file by full name. */ -}}
+{{- $types := dict -}}
+{{- range $f := .Files -}}
+  {{- $fa := $f.Name | anchor -}}
+  {{- $local := eq $f.Name "%%ACTIVE_FILE%%" -}}
+  {{- range $f.Messages -}}{{- $_ := set $types .FullName (dict "kind" "message" "obj" . "fa" $fa "local" $local) -}}{{- end -}}
+  {{- range $f.Enums -}}{{- $_ := set $types .FullName (dict "kind" "enum" "obj" . "fa" $fa "local" $local) -}}{{- end -}}
+{{- end -}}
+{{- $anchored := dict -}}
 
-| Method Name | Request Type | Response Type | Description |
-| ----------- | ------------ | ------------- | ------------|
-{{range .Methods -}}
-{{- $rqft := .RequestFullType -}}{{- $rqlt := .RequestLongType -}}{{- $rqLocal := false -}}{{- $rqSfa := "" -}}
-{{- range $.Files -}}{{- $fa := .Name | anchor -}}{{- $act := eq .Name "%%ACTIVE_FILE%%" -}}
-{{- range .Messages -}}{{- if eq .FullName $rqft -}}{{- if $act -}}{{- $rqLocal = true -}}{{- else -}}{{- $rqSfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
-{{- range .Enums -}}{{- if eq .FullName $rqft -}}{{- if $act -}}{{- $rqLocal = true -}}{{- else -}}{{- $rqSfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
+{{- range .Files -}}{{- if eq .Name "%%ACTIVE_FILE%%" -}}
+{{- if .HasServices -}}
+
+{{- range $s := .Services }}
+
+<a name="{{$s.FullName | anchor}}"></a>
+
+## {{$s.Name}}
+{{$s.Description}}
+
+| Method | Description |
+| ------ | ----------- |
+{{range $s.Methods -}}
+| [{{.Name}}](#{{printf "%s.%s" $s.FullName .Name | anchor}}){{if index .Options "deprecated"}} **Deprecated.**{{end}}{{template "streaming" .}} | {{.Description | replace "\n" " "}} |
+{{end -}}
+
+{{- range $s.Methods -}}
+{{- $ma := printf "%s.%s" $s.FullName .Name | anchor -}}
+{{- $seen := dict }}
+
+<div class="api-method">
+
+<a name="{{$ma}}"></a>
+
+### {{.Name}}
+{{if index .Options "deprecated"}}**Deprecated.** {{end}}{{.Description}}
+{{- with index .Options "idempotency_level" }}
+
+Idempotency: `{{.}}`
 {{- end -}}
-{{- $rsft := .ResponseFullType -}}{{- $rslt := .ResponseLongType -}}{{- $rsLocal := false -}}{{- $rsSfa := "" -}}
-{{- range $.Files -}}{{- $fa := .Name | anchor -}}{{- $act := eq .Name "%%ACTIVE_FILE%%" -}}
-{{- range .Messages -}}{{- if eq .FullName $rsft -}}{{- if $act -}}{{- $rsLocal = true -}}{{- else -}}{{- $rsSfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
-{{- range .Enums -}}{{- if eq .FullName $rsft -}}{{- if $act -}}{{- $rsLocal = true -}}{{- else -}}{{- $rsSfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
+{{- template "root" (dict "types" $types "seen" $seen "anchored" $anchored "method" $ma "role" "request" "ft" .RequestFullType "lt" .RequestLongType "prefix" (ternary "stream " "" .RequestStreaming)) -}}
+{{- template "root" (dict "types" $types "seen" $seen "anchored" $anchored "method" $ma "role" "response" "ft" .ResponseFullType "lt" .ResponseLongType "prefix" (ternary "stream " "" .ResponseStreaming)) }}
+
+</div>
 {{- end -}}
-  | {{.Name}} | {{if $rqLocal}}[{{$rqlt}}](#{{$rqft | anchor}}){{else if $rqSfa}}[{{$rqlt}}](%%FILEREF:{{$rqSfa}}%%#{{$rqft | anchor}}){{else}}[{{$rqlt}}](%%SCALAR%%#{{$rqft | anchor}}){{end}}{{if .RequestStreaming}} stream{{end}} | {{if $rsLocal}}[{{$rslt}}](#{{$rsft | anchor}}){{else if $rsSfa}}[{{$rslt}}](%%FILEREF:{{$rsSfa}}%%#{{$rsft | anchor}}){{else}}[{{$rslt}}](%%SCALAR%%#{{$rsft | anchor}}){{end}}{{if .ResponseStreaming}} stream{{end}} | {{.Description | replace "\n" " "}} |
-{{end}}
-{{end}} <!-- end services -->
-{{end}}{{end}}
+{{- end -}}
+
+{{- /* Types of this file that no method reaches keep their anchors here. */ -}}
+{{- $other := false -}}
+{{- range .Messages -}}{{- if not (hasKey $anchored .FullName) -}}{{- $other = true -}}{{- end -}}{{- end -}}
+{{- range .Enums -}}{{- if not (hasKey $anchored .FullName) -}}{{- $other = true -}}{{- end -}}{{- end -}}
+{{- if $other }}
+
+## Other types
+{{- range .Messages -}}{{- if not (hasKey $anchored .FullName) -}}
+{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
+{{- end -}}{{- end -}}
+{{- range .Enums -}}{{- if not (hasKey $anchored .FullName) -}}
+{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
+{{- end -}}{{- end -}}
+{{- end -}}
+
+{{- else }}
 
 ##  Requests And Response Types
-{{range .Files}}{{if eq .Name "%%ACTIVE_FILE%%"}}
-{{range .Messages}}
-<a name="{{.FullName | anchor}}"></a>
-
-### {{.LongName}}
-{{.Description}}
-
-{{if .HasFields}}
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-{{range .Fields -}}
-{{- $ft := .FullType -}}{{- $lt := .LongType -}}{{- $isLocal := false -}}{{- $sfa := "" -}}
-{{- range $.Files -}}{{- $fa := .Name | anchor -}}{{- $act := eq .Name "%%ACTIVE_FILE%%" -}}
-{{- range .Messages -}}{{- if eq .FullName $ft -}}{{- if $act -}}{{- $isLocal = true -}}{{- else -}}{{- $sfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
-{{- range .Enums -}}{{- if eq .FullName $ft -}}{{- if $act -}}{{- $isLocal = true -}}{{- else -}}{{- $sfa = $fa -}}{{- end -}}{{- end -}}{{- end -}}
+{{- range .Messages -}}
+{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
 {{- end -}}
-  | {{.Name}} | {{if $isLocal}}[{{$lt}}](#{{$ft | anchor}}){{else if $sfa}}[{{$lt}}](%%FILEREF:{{$sfa}}%%#{{$ft | anchor}}){{else}}[{{$lt}}](%%SCALAR%%#{{$ft | anchor}}){{end}} | {{.Label}} | {{if (index .Options "deprecated"|default false)}}**Deprecated.** {{end}}{{.Description | replace "\n" " "}}{{if .DefaultValue}} Default: {{.DefaultValue}}{{end}} |
-{{end}}
+{{- range .Enums -}}
+{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}{{- end }}
 
-{{else}}
+{{- /* " (client stream)", " (server stream)" or " (bidirectional stream)" for a method. */ -}}
+{{- define "streaming" -}}
+{{- if and .RequestStreaming .ResponseStreaming }} (bidirectional stream)
+{{- else if .RequestStreaming }} (client stream)
+{{- else if .ResponseStreaming }} (server stream)
+{{- end -}}
+{{- end -}}
+
+{{- /*
+  Link to a type. ctx: types, method, ft (full type), lt (long type).
+  A type of this file links to its copy in the method section, or to its
+  legacy anchor outside a method. A type of another file links to that page
+  (%%FILEREF%%), and anything else to the scalar page (%%SCALAR%%).
+*/ -}}
+{{- define "typelink" -}}
+{{- $t := index .types .ft -}}
+{{- $fa := "" -}}{{- $local := false -}}
+{{- if $t -}}{{- $fa = $t.fa -}}{{- $local = $t.local -}}{{- end -}}
+{{- if $local -}}[{{.lt}}](#{{if .method}}{{.method}}--{{end}}{{.ft | anchor}})
+{{- else if $fa -}}[{{.lt}}](%%FILEREF:{{$fa}}%%#{{.ft | anchor}})
+{{- else -}}[{{.lt}}](%%SCALAR%%#{{.ft | anchor}})
+{{- end -}}
+{{- end -}}
+
+{{- /*
+  Request or response of a method, in a box (class api-request or api-response).
+  ctx: types, seen, anchored, method, role ("request" or "response"), ft, lt,
+  prefix ("stream " for a streaming side).
+  Expands a type of this file that the method has not shown yet; otherwise
+  prints a heading with a link.
+*/ -}}
+{{- define "root" }}
+
+<div class="api-message api-{{.role}}">
+{{- $t := index .types .ft -}}
+{{- $expand := false -}}
+{{- if $t -}}{{- if $t.local -}}{{- if not (hasKey .seen .ft) -}}{{- $expand = true -}}{{- end -}}{{- end -}}{{- end -}}
+{{- if $expand -}}
+{{- template "type" (dict "types" .types "seen" .seen "anchored" .anchored "method" .method "ft" .ft "h" "####" "ch" "#####" "prefix" .prefix "recurse" true) -}}
+{{- else }}
+
+#### {{.prefix}}{{template "typelink" .}}
+{{- end }}
+
+</div>
+{{- end -}}
+
+{{- /*
+  A message or enum block. ctx: types, seen, anchored, method, ft, h (heading),
+  ch (heading of nested types), prefix, recurse.
+  With recurse, the types of this file that its fields use follow it, depth first.
+*/ -}}
+{{- define "type" -}}
+{{- $c := . -}}
+{{- if not (hasKey $c.seen $c.ft) -}}
+{{- $_ := set $c.seen $c.ft true -}}
+{{- $t := index $c.types $c.ft -}}
+{{- $o := $t.obj -}}
+{{- $a := $c.ft | anchor }}
+
+{{if not (hasKey $c.anchored $c.ft)}}{{$_ := set $c.anchored $c.ft true}}<a name="{{$a}}"></a>{{end}}{{if $c.method}}<a name="{{$c.method}}--{{$a}}"></a>{{end}}
+
+{{$c.h}} {{$c.prefix}}{{$o.LongName}}
+{{$o.Description}}
+
+{{if eq $t.kind "enum" -}}
+{{template "enum" $o}}
+{{- else if $o.HasFields -}}
+{{template "fields" (dict "types" $c.types "method" $c.method "m" $o)}}
+{{- else -}}
 This message has no fields defined.
+{{- end}}
+{{- if eq $t.kind "message" }}{{if $o.HasExtensions }}
 
-{{end}}
-
-{{if .HasExtensions}}
 | Extension | Type | Base | Number | Description |
 | --------- | ---- | ---- | ------ | ----------- |
-{{range .Extensions -}}
-  | {{.Name}} | {{.LongType}} | {{.ContainingLongType}} | {{.Number}} | {{.Description | replace "\n" " "}}{{if .DefaultValue}} Default: {{.DefaultValue}}{{end}} |
-{{end}}
-{{end}}
+{{range $o.Extensions -}}
+| {{.Name}} | {{.LongType}} | {{.ContainingLongType}} | {{.Number}} | {{.Description | replace "\n" " "}}{{if .DefaultValue}} Default: {{.DefaultValue}}{{end}} |
+{{end -}}
+{{- end }}{{end -}}
+{{- if $c.recurse -}}{{- if eq $t.kind "message" -}}
+{{- range $o.Fields -}}
+{{- $ct := index $c.types .FullType -}}
+{{- if $ct -}}{{- if $ct.local -}}
+{{- template "type" (dict "types" $c.types "seen" $c.seen "anchored" $c.anchored "method" $c.method "ft" .FullType "h" $c.ch "ch" $c.ch "prefix" "" "recurse" true) -}}
+{{- end -}}{{- end -}}
+{{- end -}}
+{{- end -}}{{- end -}}
+{{- end -}}
+{{- end -}}
 
-{{end}} <!-- end messages -->
+{{- /*
+  Field table of a message. ctx: types, method, m (message).
+  The label (repeated, optional) goes before the type. A field of a real oneof
+  gets "One of": proto3 optional fields sit in a synthetic oneof and carry the
+  label "optional", so the label tells them apart.
+*/ -}}
+{{- define "fields" -}}
+{{- $c := . -}}
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+{{range $c.m.Fields -}}
+| {{.Name}} | {{if .Label}}{{.Label}} {{end}}{{template "typelink" (dict "types" $c.types "method" $c.method "ft" .FullType "lt" .LongType)}} | {{if .IsOneof}}{{if ne .Label "optional"}}**One of `{{.OneofDecl}}`.** {{end}}{{end}}{{if (index .Options "deprecated"|default false)}}**Deprecated.** {{end}}{{.Description | replace "\n" " "}}{{if .DefaultValue}} Default: {{.DefaultValue}}{{end}} |
+{{end -}}
+{{- end -}}
 
-{{range .Enums}}
-<a name="{{.FullName | anchor}}"></a>
-
-### {{.LongName}}
-{{.Description}}
-
+{{- /* Value table of an enum. A row must stay "| NAME | NUMBER | ...": gen.sh matches it for (network_mandatory). */ -}}
+{{- define "enum" -}}
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 {{range .Values -}}
-  | {{.Name}} | {{.Number}} | {{.Description | replace "\n" " "}} |
-{{end}}
-
-{{end}} <!-- end enums -->
-
-{{end}}{{end}}
+| {{.Name}} | {{.Number}} | {{.Description | replace "\n" " "}} |
+{{end -}}
+{{- end -}}
