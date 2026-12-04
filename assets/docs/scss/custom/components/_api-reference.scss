@@ -1,0 +1,63 @@
+//
+// _api-reference.scss
+//
+// Styles for the generated API reference pages (_gen/gen-doc-template.tmpl).
+// A method section sits in div.api-method; its request and its response sit
+// each in div.api-message, together with the nested types they use.
+//
+
+:root {
+    --api-rule-color: var(--gray-300);
+    --api-request-accent: var(--primary);
+    --api-response-accent: var(--gray-500);
+}
+
+[data-dark-mode] {
+    --api-rule-color: var(--gray-700);
+    --api-request-accent: var(--primary-300);
+    --api-response-accent: var(--gray-500);
+}
+
+.docs-content .main-content {
+    // A rule above each method separates it from the method before.
+    .api-method {
+        border-top: 2px solid var(--api-rule-color);
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+    }
+
+    // The request or the response: a framed box with an accent bar on the left.
+    .api-message {
+        border: 1px solid var(--api-rule-color);
+        border-left: 4px solid var(--api-request-accent);
+        border-radius: 0.375rem;
+        padding: 0.25rem 1.25rem;
+        margin: 1.5rem 0;
+
+        &.api-response {
+            border-left-color: var(--api-response-accent);
+        }
+
+        // The request or response type.
+        h4 {
+            margin-top: 0.75rem;
+        }
+
+        // A nested type: smaller and muted, under a dashed rule.
+        h5 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            border-top: 1px dashed var(--api-rule-color);
+            padding-top: 1rem;
+            margin-top: 1.5rem;
+        }
+    }
+
+    // The paragraph that holds only the <a name> anchors takes no space.
+    .api-method,
+    .api-message {
+        p:has(> a[name]:first-child) {
+            margin: 0;
+        }
+    }
+}

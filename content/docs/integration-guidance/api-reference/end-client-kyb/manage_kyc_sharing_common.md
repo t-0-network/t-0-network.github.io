@@ -8,11 +8,8 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
- <!-- end services -->
-
 
 ##  Requests And Response Types
-
 
 <a name="tzero-v1-manage-kyc_sharing-CustomFieldValue"></a>
 
@@ -22,21 +19,15 @@ counterpart of FormField. Reused by KYB (main + UBO) and KYC
 submissions. Typed by the field's declared FormField type; the server checks
 the value arm matches the definition.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| identifier | [string](../../scalar/#string) |  | References the custom field by its FormField.identifier. |
-| string | [string](../../scalar/#string) |  | At most FormField.String.max_length characters, and never more than 10000. |
-| date | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) |  | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| number | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) |  | A custom number has no range or sign check and may be negative. |
-| single_select | [CustomFieldValue.SingleSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect) |  | no validation: the chosen key is validated by SingleSelect's own rules and checked against the form's declared options server-side. |
-| multi_select | [CustomFieldValue.MultiSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect) |  | no validation: the chosen keys are validated by MultiSelect's own rules and checked against the form's declared options server-side. |
-| file | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  | no validation: the file reference is validated server-side against the requester's uploaded-file set; FileValue.file_id carries its own gt:0 constraint. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| identifier | [string](../../scalar/#string) | References the custom field by its FormField.identifier. |
+| string | [string](../../scalar/#string) | **One of `value`.** At most FormField.String.max_length characters, and never more than 10000. |
+| date | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | **One of `value`.** Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| number | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | **One of `value`.** A custom number has no range or sign check and may be negative. |
+| single_select | [CustomFieldValue.SingleSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect) | **One of `value`.** no validation: the chosen key is validated by SingleSelect's own rules and checked against the form's declared options server-side. |
+| multi_select | [CustomFieldValue.MultiSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect) | **One of `value`.** no validation: the chosen keys are validated by MultiSelect's own rules and checked against the form's declared options server-side. |
+| file | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | **One of `value`.** no validation: the file reference is validated server-side against the requester's uploaded-file set; FileValue.file_id carries its own gt:0 constraint. |
 
 
 <a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect"></a>
@@ -44,15 +35,9 @@ the value arm matches the definition.
 ### CustomFieldValue.MultiSelect
 Chosen option keys from the FormField's Select.options (multi-select).
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| keys | [string](../../scalar/#string) | repeated |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| keys | repeated [string](../../scalar/#string) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect"></a>
@@ -60,15 +45,9 @@ Chosen option keys from the FormField's Select.options (multi-select).
 ### CustomFieldValue.SingleSelect
 The one chosen option key from the FormField's Select.options (single-select).
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| key | [string](../../scalar/#string) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| key | [string](../../scalar/#string) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-FileValue"></a>
@@ -77,15 +56,9 @@ The one chosen option key from the FormField's Select.options (single-select).
 A reference to an already-uploaded file (KycFileService.UploadFile), by its stable id. File field values
 carry only this reference; the bytes are uploaded out of band. Shared by standard and custom file fields.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| file_id | [int64](../../scalar/#int64) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| file_id | [int64](../../scalar/#int64) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybApplicant"></a>
@@ -97,47 +70,41 @@ ones marked required here: which fields a given applicant owes is set by the Pay
 completeness is enforced when the applicant is submitted for review and on every save while it is rejected.
 An empty value on a field without `optional` counts as unset.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| business_name | [string](../../scalar/#string) |  |  |
-| business_industry | [KybIndustry](#tzero-v1-manage-kyc_sharing-KybIndustry) | optional |  |
-| registered_address_line_1 | [string](../../scalar/#string) |  |  |
-| registered_city | [string](../../scalar/#string) |  |  |
-| registered_state_province_region | [string](../../scalar/#string) |  |  |
-| registered_postal_code | [string](../../scalar/#string) |  |  |
-| registered_country | [string](../../scalar/#string) |  | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| incorporation_date | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | optional | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| registration_number | [string](../../scalar/#string) |  |  |
-| tax_identification_number | [string](../../scalar/#string) | optional |  |
-| email | [string](../../scalar/#string) | optional |  |
-| website | [string](../../scalar/#string) | optional |  |
-| legal_presence_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |  |
-| ownership_structure_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |  |
-| control_structure_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |  |
-| proof_of_address | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| business_type | [KybBusinessType](#tzero-v1-manage-kyc_sharing-KybBusinessType) | optional |  |
-| business_description | [string](../../scalar/#string) | optional |  |
-| registration_authority | [string](../../scalar/#string) | optional |  |
-| tax_authority | [string](../../scalar/#string) | optional |  |
-| operational_address_line_1 | [string](../../scalar/#string) | optional |  |
-| operational_city | [string](../../scalar/#string) | optional |  |
-| operational_state_province_region | [string](../../scalar/#string) | optional |  |
-| operational_postal_code | [string](../../scalar/#string) | optional |  |
-| operational_country | [string](../../scalar/#string) | optional | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| phone | [string](../../scalar/#string) | optional |  |
-| primary_purpose_of_account | [string](../../scalar/#string) | optional |  |
-| source_of_funds_description | [string](../../scalar/#string) | optional |  |
-| high_risk_activities | [KybHighRiskActivity](#tzero-v1-manage-kyc_sharing-KybHighRiskActivity) | repeated | Multi-select: an empty list means the field was not answered (a single choice is a 1-element list). |
-| estimated_annual_revenue_usd | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | optional | Non-negative when provided. |
-| expected_monthly_payments_usd | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | optional | Non-negative when provided. |
-| company_details_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| custom_fields | [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | repeated | Zero or more provider-declared custom main-form fields, each identifier at most once. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| business_name | [string](../../scalar/#string) |  |
+| business_industry | optional [KybIndustry](#tzero-v1-manage-kyc_sharing-KybIndustry) |  |
+| registered_address_line_1 | [string](../../scalar/#string) |  |
+| registered_city | [string](../../scalar/#string) |  |
+| registered_state_province_region | [string](../../scalar/#string) |  |
+| registered_postal_code | [string](../../scalar/#string) |  |
+| registered_country | [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| incorporation_date | optional [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| registration_number | [string](../../scalar/#string) |  |
+| tax_identification_number | optional [string](../../scalar/#string) |  |
+| email | optional [string](../../scalar/#string) |  |
+| website | optional [string](../../scalar/#string) |  |
+| legal_presence_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |
+| ownership_structure_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |
+| control_structure_document | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |
+| proof_of_address | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| business_type | optional [KybBusinessType](#tzero-v1-manage-kyc_sharing-KybBusinessType) |  |
+| business_description | optional [string](../../scalar/#string) |  |
+| registration_authority | optional [string](../../scalar/#string) |  |
+| tax_authority | optional [string](../../scalar/#string) |  |
+| operational_address_line_1 | optional [string](../../scalar/#string) |  |
+| operational_city | optional [string](../../scalar/#string) |  |
+| operational_state_province_region | optional [string](../../scalar/#string) |  |
+| operational_postal_code | optional [string](../../scalar/#string) |  |
+| operational_country | optional [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| phone | optional [string](../../scalar/#string) |  |
+| primary_purpose_of_account | optional [string](../../scalar/#string) |  |
+| source_of_funds_description | optional [string](../../scalar/#string) |  |
+| high_risk_activities | repeated [KybHighRiskActivity](#tzero-v1-manage-kyc_sharing-KybHighRiskActivity) | Multi-select: an empty list means the field was not answered (a single choice is a 1-element list). |
+| estimated_annual_revenue_usd | optional [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | Non-negative when provided. |
+| expected_monthly_payments_usd | optional [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | Non-negative when provided. |
+| company_details_document | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| custom_fields | repeated [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | Zero or more provider-declared custom main-form fields, each identifier at most once. |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybUbo"></a>
@@ -146,34 +113,28 @@ An empty value on a field without `optional` counts as unset.
 One beneficial owner's filled-in values (mirrors KybApplicant). Owners are identified positionally: the
 request's `ubos` list is the full ordered set, and the response echoes them in the same order.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| first_name | [string](../../scalar/#string) |  |  |
-| last_name | [string](../../scalar/#string) |  |  |
-| email | [string](../../scalar/#string) | optional |  |
-| date_of_birth | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | optional | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| identity_document_front | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |  |
-| identity_document_back | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| roles | [KybUboRole](#tzero-v1-manage-kyc_sharing-KybUboRole) | repeated | Multi-select: an empty list means the field was not answered (a single choice is a 1-element list). |
-| business_title | [string](../../scalar/#string) | optional |  |
-| nationality | [string](../../scalar/#string) | optional | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| phone | [string](../../scalar/#string) | optional |  |
-| registered_address_line_1 | [string](../../scalar/#string) | optional |  |
-| registered_city | [string](../../scalar/#string) | optional |  |
-| registered_state_province_region | [string](../../scalar/#string) | optional |  |
-| registered_postal_code | [string](../../scalar/#string) | optional |  |
-| registered_country | [string](../../scalar/#string) | optional | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| tax_identification_number | [string](../../scalar/#string) | optional |  |
-| share_proportion | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | optional | Percentage of ownership; non-negative when provided. |
-| relationship_established_at | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | optional | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| proof_of_address | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| custom_fields | [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | repeated | Zero or more provider-declared custom UBO sub-form fields, each identifier at most once. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| first_name | [string](../../scalar/#string) |  |
+| last_name | [string](../../scalar/#string) |  |
+| email | optional [string](../../scalar/#string) |  |
+| date_of_birth | optional [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| identity_document_front | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |
+| identity_document_back | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| roles | repeated [KybUboRole](#tzero-v1-manage-kyc_sharing-KybUboRole) | Multi-select: an empty list means the field was not answered (a single choice is a 1-element list). |
+| business_title | optional [string](../../scalar/#string) |  |
+| nationality | optional [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| phone | optional [string](../../scalar/#string) |  |
+| registered_address_line_1 | optional [string](../../scalar/#string) |  |
+| registered_city | optional [string](../../scalar/#string) |  |
+| registered_state_province_region | optional [string](../../scalar/#string) |  |
+| registered_postal_code | optional [string](../../scalar/#string) |  |
+| registered_country | optional [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| tax_identification_number | optional [string](../../scalar/#string) |  |
+| share_proportion | optional [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | Percentage of ownership; non-negative when provided. |
+| relationship_established_at | optional [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| proof_of_address | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| custom_fields | repeated [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | Zero or more provider-declared custom UBO sub-form fields, each identifier at most once. |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KycApplicant"></a>
@@ -184,30 +145,24 @@ each save (a snapshot: stored values are replaced, and anything omitted is clear
 field unset; completeness is enforced when the applicant is submitted for review and on every save while it is
 rejected. An empty value on a field without `optional` counts as unset.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| first_name | [string](../../scalar/#string) |  |  |
-| last_name | [string](../../scalar/#string) |  |  |
-| registered_address_line_1 | [string](../../scalar/#string) |  |  |
-| registered_city | [string](../../scalar/#string) |  |  |
-| registered_state_province_region | [string](../../scalar/#string) |  |  |
-| registered_postal_code | [string](../../scalar/#string) |  |  |
-| registered_country | [string](../../scalar/#string) |  | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| identity_document_front | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |  |
-| identity_document_back | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| email | [string](../../scalar/#string) | optional |  |
-| phone | [string](../../scalar/#string) | optional |  |
-| nationality | [string](../../scalar/#string) | optional | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
-| date_of_birth | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | optional | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| tax_identification_number | [string](../../scalar/#string) | optional |  |
-| proof_of_address | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | optional | no validation: the reference is validated by FileValue's own rules. |
-| custom_fields | [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | repeated | Zero or more provider-declared custom KYC fields, each identifier at most once. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| first_name | [string](../../scalar/#string) |  |
+| last_name | [string](../../scalar/#string) |  |
+| registered_address_line_1 | [string](../../scalar/#string) |  |
+| registered_city | [string](../../scalar/#string) |  |
+| registered_state_province_region | [string](../../scalar/#string) |  |
+| registered_postal_code | [string](../../scalar/#string) |  |
+| registered_country | [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| identity_document_front | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) |  |
+| identity_document_back | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| email | optional [string](../../scalar/#string) |  |
+| phone | optional [string](../../scalar/#string) |  |
+| nationality | optional [string](../../scalar/#string) | ISO 3166-1 alpha-2; format-checked (2 uppercase letters), not membership-validated. |
+| date_of_birth | optional [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| tax_identification_number | optional [string](../../scalar/#string) |  |
+| proof_of_address | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
+| custom_fields | repeated [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | Zero or more provider-declared custom KYC fields, each identifier at most once. |
 
 
 <a name="tzero-v1-manage-kyc_sharing-Page"></a>
@@ -215,16 +170,10 @@ rejected. An empty value on a field without `optional` counts as unset.
 ### Page
 Offset/limit pagination request.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| page | [uint32](../../scalar/#uint32) | optional |  |
-| size | [uint32](../../scalar/#uint32) | optional |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| page | optional [uint32](../../scalar/#uint32) |  |
+| size | optional [uint32](../../scalar/#uint32) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-PageInfo"></a>
@@ -232,19 +181,11 @@ Offset/limit pagination request.
 ### PageInfo
 Offset/limit pagination response metadata.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| current_page | [uint32](../../scalar/#uint32) |  |  |
-| page_size | [uint32](../../scalar/#uint32) |  |  |
-| has_next | [bool](../../scalar/#bool) |  |  |
-
-
-
-
-
-
- <!-- end messages -->
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| current_page | [uint32](../../scalar/#uint32) |  |
+| page_size | [uint32](../../scalar/#uint32) |  |
+| has_next | [bool](../../scalar/#bool) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-ApplicantState"></a>
@@ -261,7 +202,6 @@ Lifecycle state of an Applicant through the review state machine.
 | APPLICANT_STATE_REJECTED | 40 |  |
 
 
-
 <a name="tzero-v1-manage-kyc_sharing-FormType"></a>
 
 ### FormType
@@ -272,7 +212,6 @@ Which applicant form a list call selects: KYB (company) or KYC (private person).
 | FORM_TYPE_UNSPECIFIED | 0 |  |
 | FORM_TYPE_KYB | 10 |  |
 | FORM_TYPE_KYC | 20 |  |
-
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybBusinessType"></a>
@@ -293,7 +232,6 @@ Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_TYPE.
 | KYB_BUSINESS_TYPE_FOUNDATION | 80 |  |
 | KYB_BUSINESS_TYPE_GOVERNMENT_ENTITY | 90 |  |
 | KYB_BUSINESS_TYPE_BRANCH_OR_REPRESENTATIVE_OFFICE | 100 |  |
-
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybHighRiskActivity"></a>
@@ -326,7 +264,6 @@ Closed value set for STANDARD_KYB_FIELD_TYPE_HIGH_RISK_ACTIVITIES (multi-select)
 | KYB_HIGH_RISK_ACTIVITY_NONE_OF_THE_ABOVE | 200 |  |
 
 
-
 <a name="tzero-v1-manage-kyc_sharing-KybIndustry"></a>
 
 ### KybIndustry
@@ -355,7 +292,6 @@ Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_INDUSTRY.
 | KYB_INDUSTRY_NON_PROFIT | 180 |  |
 
 
-
 <a name="tzero-v1-manage-kyc_sharing-KybUboRole"></a>
 
 ### KybUboRole
@@ -367,7 +303,6 @@ Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
 | KYB_UBO_ROLE_UBO | 10 |  |
 | KYB_UBO_ROLE_DIRECTOR | 20 |  |
 | KYB_UBO_ROLE_REPRESENTATIVE | 30 |  |
-
 
 
 <a name="tzero-v1-manage-kyc_sharing-StandardKybFieldType"></a>
@@ -412,7 +347,6 @@ Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
 | STANDARD_KYB_FIELD_TYPE_COMPANY_DETAILS_DOCUMENT | 320 |  |
 
 
-
 <a name="tzero-v1-manage-kyc_sharing-StandardKycFieldType"></a>
 
 ### StandardKycFieldType
@@ -436,7 +370,6 @@ Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
 | STANDARD_KYC_FIELD_TYPE_DATE_OF_BIRTH | 120 |  |
 | STANDARD_KYC_FIELD_TYPE_TAX_IDENTIFICATION_NUMBER | 130 |  |
 | STANDARD_KYC_FIELD_TYPE_PROOF_OF_ADDRESS | 140 |  |
-
 
 
 <a name="tzero-v1-manage-kyc_sharing-StandardUboFieldType"></a>
@@ -466,8 +399,3 @@ Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
 | STANDARD_UBO_FIELD_TYPE_SHARE_PROPORTION | 160 |  |
 | STANDARD_UBO_FIELD_TYPE_RELATIONSHIP_ESTABLISHED_AT | 170 |  |
 | STANDARD_UBO_FIELD_TYPE_PROOF_OF_ADDRESS | 180 |  |
-
-
- <!-- end enums -->
-
-

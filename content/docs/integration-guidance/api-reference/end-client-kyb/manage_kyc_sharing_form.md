@@ -8,11 +8,8 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
- <!-- end services -->
-
 
 ##  Requests And Response Types
-
 
 <a name="tzero-v1-manage-kyc_sharing-FormField"></a>
 
@@ -21,23 +18,17 @@ Payout-Provider-declared custom field. Shared by KYB (main form + UBO
 sub-form) and KYC. The set of allowed types is fixed — one branch per type in `type`;
 each branch carries only the config that type needs.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| identifier | [string](../../scalar/#string) |  |  |
-| title | [string](../../scalar/#string) |  |  |
-| required | [bool](../../scalar/#bool) |  |  |
-| number | [FormField.Number](#tzero-v1-manage-kyc_sharing-FormField-Number) |  |  |
-| string | [FormField.String](#tzero-v1-manage-kyc_sharing-FormField-String) |  |  |
-| date | [FormField.Date](#tzero-v1-manage-kyc_sharing-FormField-Date) |  |  |
-| file | [FormField.File](#tzero-v1-manage-kyc_sharing-FormField-File) |  |  |
-| single_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) |  |  |
-| multi_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| identifier | [string](../../scalar/#string) |  |
+| title | [string](../../scalar/#string) |  |
+| required | [bool](../../scalar/#bool) |  |
+| number | [FormField.Number](#tzero-v1-manage-kyc_sharing-FormField-Number) | **One of `type`.**  |
+| string | [FormField.String](#tzero-v1-manage-kyc_sharing-FormField-String) | **One of `type`.**  |
+| date | [FormField.Date](#tzero-v1-manage-kyc_sharing-FormField-Date) | **One of `type`.**  |
+| file | [FormField.File](#tzero-v1-manage-kyc_sharing-FormField-File) | **One of `type`.**  |
+| single_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
+| multi_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-Date"></a>
@@ -45,39 +36,21 @@ each branch carries only the config that type needs.
 ### FormField.Date
 Date field.
 
-
 This message has no fields defined.
-
-
-
-
-
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-File"></a>
 
 ### FormField.File
 File-upload field.
 
-
 This message has no fields defined.
-
-
-
-
-
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-Number"></a>
 
 ### FormField.Number
 Numeric free-entry field.
 
-
 This message has no fields defined.
-
-
-
-
-
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-Select"></a>
 
@@ -85,15 +58,9 @@ This message has no fields defined.
 Single- or multi-select field. At least two options — a select with one or zero choices is
 meaningless.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| options | [FormField.Select.Item](#tzero-v1-manage-kyc_sharing-FormField-Select-Item) | repeated |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| options | repeated [FormField.Select.Item](#tzero-v1-manage-kyc_sharing-FormField-Select-Item) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-Select-Item"></a>
@@ -101,16 +68,10 @@ meaningless.
 ### FormField.Select.Item
 One selectable option: a stable `key` plus a display `title`.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| key | [string](../../scalar/#string) |  |  |
-| title | [string](../../scalar/#string) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| key | [string](../../scalar/#string) |  |
+| title | [string](../../scalar/#string) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-FormField-String"></a>
@@ -118,15 +79,9 @@ One selectable option: a stable `key` plus a display `title`.
 ### FormField.String
 Free-text field with an optional maximum length.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| max_length | [uint32](../../scalar/#uint32) | optional | Maximum character length (absent ⇒ 10000, the cap of CustomFieldValue.string). |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| max_length | optional [uint32](../../scalar/#uint32) | Maximum character length (absent ⇒ 10000, the cap of CustomFieldValue.string). |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm"></a>
@@ -137,17 +92,11 @@ network-mandatory standard field of the main form and of the UBO sub-form is par
 `standard_fields` never lists one, in a form-setup request or in any response. To render the form, add them
 from the `(network_mandatory)` enum value option.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| standard_fields | [KybForm.StandardField](#tzero-v1-manage-kyc_sharing-KybForm-StandardField) | repeated | The no-duplicate rules — standard_fields by `field`, custom_fields by `identifier` — are enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
-| custom_fields | [FormField](#tzero-v1-manage-kyc_sharing-FormField) | repeated |  |
-| ubo_form | [KybForm.UboForm](#tzero-v1-manage-kyc_sharing-KybForm-UboForm) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| standard_fields | repeated [KybForm.StandardField](#tzero-v1-manage-kyc_sharing-KybForm-StandardField) | The no-duplicate rules — standard_fields by `field`, custom_fields by `identifier` — are enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
+| custom_fields | repeated [FormField](#tzero-v1-manage-kyc_sharing-FormField) |  |
+| ubo_form | [KybForm.UboForm](#tzero-v1-manage-kyc_sharing-KybForm-UboForm) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm-StandardField"></a>
@@ -156,16 +105,10 @@ from the `(network_mandatory)` enum value option.
 One selection of a KYB main-form standard field. The catalogue (StandardKybFieldType) is the source of truth
 for what exists.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| field | [StandardKybFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardKybFieldType) |  |  |
-| required | [bool](../../scalar/#bool) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| field | [StandardKybFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardKybFieldType) |  |
+| required | [bool](../../scalar/#bool) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm-UboForm"></a>
@@ -173,16 +116,10 @@ for what exists.
 ### KybForm.UboForm
 UBO sub-form nested in the KYB form: the standard and custom fields collected per beneficial owner.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| standard_fields | [KybForm.UboForm.StandardField](#tzero-v1-manage-kyc_sharing-KybForm-UboForm-StandardField) | repeated | Same no-duplicate rules as the main form, enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
-| custom_fields | [FormField](#tzero-v1-manage-kyc_sharing-FormField) | repeated |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| standard_fields | repeated [KybForm.UboForm.StandardField](#tzero-v1-manage-kyc_sharing-KybForm-UboForm-StandardField) | Same no-duplicate rules as the main form, enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
+| custom_fields | repeated [FormField](#tzero-v1-manage-kyc_sharing-FormField) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm-UboForm-StandardField"></a>
@@ -191,16 +128,10 @@ UBO sub-form nested in the KYB form: the standard and custom fields collected pe
 One selection of a UBO sub-form standard field. Same shape and rule as
 KybForm.StandardField but typed over StandardUboFieldType.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| field | [StandardUboFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardUboFieldType) |  |  |
-| required | [bool](../../scalar/#bool) |  |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| field | [StandardUboFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardUboFieldType) |  |
+| required | [bool](../../scalar/#bool) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KycForm"></a>
@@ -211,16 +142,10 @@ Clients. Every network-mandatory standard field is part of the form and required
 `standard_fields` never lists one, in a form-setup request or in any response. To render
 the form, add them from the `(network_mandatory)` enum value option.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| standard_fields | [KycForm.StandardField](#tzero-v1-manage-kyc_sharing-KycForm-StandardField) | repeated | The no-duplicate rules — standard_fields by `field`, custom_fields by `identifier` — are enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
-| custom_fields | [FormField](#tzero-v1-manage-kyc_sharing-FormField) | repeated |  |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| standard_fields | repeated [KycForm.StandardField](#tzero-v1-manage-kyc_sharing-KycForm-StandardField) | The no-duplicate rules — standard_fields by `field`, custom_fields by `identifier` — are enforced by the CEL above. standard_fields holds only the selectable fields the provider chose, each with its `required` choice; an empty list is valid. |
+| custom_fields | repeated [FormField](#tzero-v1-manage-kyc_sharing-FormField) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KycForm-StandardField"></a>
@@ -229,19 +154,7 @@ the form, add them from the `(network_mandatory)` enum value option.
 One selection of a KYC main-form standard field. Same shape and rule as
 KybForm.StandardField but typed over StandardKycFieldType.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| field | [StandardKycFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardKycFieldType) |  |  |
-| required | [bool](../../scalar/#bool) |  |  |
-
-
-
-
-
-
- <!-- end messages -->
-
- <!-- end enums -->
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| field | [StandardKycFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardKycFieldType) |  |
+| required | [bool](../../scalar/#bool) |  |
