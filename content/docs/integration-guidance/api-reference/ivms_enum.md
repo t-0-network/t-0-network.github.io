@@ -8,13 +8,8 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
- <!-- end services -->
-
 
 ##  Requests And Response Types
-
- <!-- end messages -->
-
 
 <a name="ivms101-AddressTypeCode"></a>
 
@@ -29,7 +24,6 @@ Definition: Identifies the nature of the address.
 | ADDRESS_TYPE_CODE_GEOG | 3 | Geographic Address is the unspecified physical (geographical) address suitable for identification of the natural or legal person. |
 
 
-
 <a name="ivms101-LegalPersonNameTypeCode"></a>
 
 ### LegalPersonNameTypeCode
@@ -42,7 +36,6 @@ for the legal person.
 | LEGAL_PERSON_NAME_TYPE_CODE_LEGL | 1 | Legal name Official name under which an organisation is registered. |
 | LEGAL_PERSON_NAME_TYPE_CODE_SHRT | 2 | Short name Specifies the short name of the organisation. |
 | LEGAL_PERSON_NAME_TYPE_CODE_TRAD | 3 | Trading name Name used by a business for commercial purposes, although its registered legal name, used for contracts and other formal situations, may be another. |
-
 
 
 <a name="ivms101-NationalIdentifierTypeCode"></a>
@@ -66,7 +59,6 @@ datatype ‘TypeOfIdentification4Code’.
 | NATIONAL_IDENTIFIER_TYPE_CODE_LEIX | 9 | Legal Entity Identifier Legal Entity Identifier (LEI) assigned in accordance with ISO 17442. The LEI is a 20-character, alpha-numeric code that enables clear and unique identification of legal entities participating in financial transactions. |
 
 
-
 <a name="ivms101-NaturalPersonNameTypeCode"></a>
 
 ### NaturalPersonNameTypeCode
@@ -79,7 +71,6 @@ Definition: A single value corresponding to the nature of name being adopted.
 | NATURAL_PERSON_NAME_TYPE_CODE_BIRT | 2 | Name at birth The name given to a natural person at birth. |
 | NATURAL_PERSON_NAME_TYPE_CODE_MAID | 3 | Maiden name The original name of a natural person who has changed their name after marriage. |
 | NATURAL_PERSON_NAME_TYPE_CODE_LEGL | 4 | Legal name Identifies a natural person for legal, official or administrative purposes. |
-
 
 
 <a name="ivms101-TransliterationMethodCode"></a>
@@ -103,8 +94,3 @@ script is applied.
 | TRANSLITERATION_METHOD_CODE_KANA | 10 | Kana ISO 3602:1989 |
 | TRANSLITERATION_METHOD_CODE_KORE | 11 | Korean Revised Romanization of Korean |
 | TRANSLITERATION_METHOD_CODE_THAI | 12 | Thai ISO 11940-2:2007 |
-
-
- <!-- end enums -->
-
-

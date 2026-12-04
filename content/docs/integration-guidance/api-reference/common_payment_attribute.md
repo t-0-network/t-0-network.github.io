@@ -8,13 +8,8 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
- <!-- end services -->
-
 
 ##  Requests And Response Types
-
- <!-- end messages -->
-
 
 <a name="tzero-v1-common-FlowType"></a>
 
@@ -32,7 +27,6 @@ A value never changes its meaning; a new meaning gets a new value.
 | FLOW_TYPE_C2C | 40 | The originator is a consumer and the beneficiary is a consumer. |
 
 
-
 <a name="tzero-v1-common-PartyRelationship"></a>
 
 ### PartyRelationship
@@ -44,8 +38,3 @@ A value never changes its meaning; a new meaning gets a new value.
 | PARTY_RELATIONSHIP_UNSPECIFIED | 0 |  |
 | PARTY_RELATIONSHIP_FIRST_PARTY | 10 | The originator and the beneficiary are the same entity. |
 | PARTY_RELATIONSHIP_THIRD_PARTY | 20 | The originator and the beneficiary are different entities. |
-
-
- <!-- end enums -->
-
-

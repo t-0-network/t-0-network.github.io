@@ -8,11 +8,8 @@ lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
 ---
- <!-- end services -->
-
 
 ##  Requests And Response Types
-
 
 <a name="ivms101-PaymentPurpose"></a>
 
@@ -20,20 +17,14 @@ toc: true
 Why the payment is made, and the facts that support it: how the originator and the beneficiary are related,
 the documents, the orders the payment pays for, and where the beneficiary sells.
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| code | [PaymentPurpose.Purpose](#ivms101-PaymentPurpose-Purpose) | optional | Why the payment is made. A value the API does not define yet is accepted. |
-| relationship | [PaymentPurpose.BeneficiaryRelationship](#ivms101-PaymentPurpose-BeneficiaryRelationship) | optional | How the beneficiary is related to the originator. A value the API does not define yet is accepted. |
-| documents | [PaymentPurpose.SupportingDocument](#ivms101-PaymentPurpose-SupportingDocument) | repeated | Documents that support the payment, one entry per document. Several entries can share a type. |
-| orders | [PaymentPurpose.Order](#ivms101-PaymentPurpose-Order) | repeated | The orders the payment pays for, one entry per order. |
-| beneficiary_sales_platform | [string](../scalar/#string) | optional | Where the beneficiary sells, e.g. a marketplace, a shop system or its own online store. |
-| beneficiary_website | [string](../scalar/#string) | optional | The beneficiary's website. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| code | optional [PaymentPurpose.Purpose](#ivms101-PaymentPurpose-Purpose) | Why the payment is made. A value the API does not define yet is accepted. |
+| relationship | optional [PaymentPurpose.BeneficiaryRelationship](#ivms101-PaymentPurpose-BeneficiaryRelationship) | How the beneficiary is related to the originator. A value the API does not define yet is accepted. |
+| documents | repeated [PaymentPurpose.SupportingDocument](#ivms101-PaymentPurpose-SupportingDocument) | Documents that support the payment, one entry per document. Several entries can share a type. |
+| orders | repeated [PaymentPurpose.Order](#ivms101-PaymentPurpose-Order) | The orders the payment pays for, one entry per order. |
+| beneficiary_sales_platform | optional [string](../scalar/#string) | Where the beneficiary sells, e.g. a marketplace, a shop system or its own online store. |
+| beneficiary_website | optional [string](../scalar/#string) | The beneficiary's website. |
 
 
 <a name="ivms101-PaymentPurpose-Order"></a>
@@ -41,25 +32,19 @@ the documents, the orders the payment pays for, and where the beneficiary sells.
 ### PaymentPurpose.Order
 
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| number | [string](../scalar/#string) | optional | Number of the order, e.g. the purchase order, contract or invoice number. |
-| date | [string](../scalar/#string) | optional | Date of the order, YYYY-MM-DD. |
-| amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Total value of the order. It can differ from the payment amount: a payment can pay part of an order, and an order can be priced in another currency. |
-| currency | [string](../scalar/#string) |  | ISO 4217 currency code of amount, e.g. USD. |
-| product_category | [PaymentPurpose.Order.ProductCategory](#ivms101-PaymentPurpose-Order-ProductCategory) | optional | What the order covers. A value the API does not define yet is accepted. |
-| items | [PaymentPurpose.Order.Item](#ivms101-PaymentPurpose-Order-Item) | repeated | What was ordered, one entry per product or service. |
-| trade_terms | [PaymentPurpose.Order.TradeTerms](#ivms101-PaymentPurpose-Order-TradeTerms) | optional | Agreed delivery terms. A value the API does not define yet is accepted. |
-| shipments | [PaymentPurpose.Order.Shipment](#ivms101-PaymentPurpose-Order-Shipment) | repeated | The shipments of the goods, one entry per parcel or partial shipment. Empty before the goods ship, and for services. |
-| expected_shipment_date | [string](../scalar/#string) | optional | Date the goods, or the ones not shipped yet, are expected to ship, YYYY-MM-DD. |
-| service_start_date | [string](../scalar/#string) | optional | First day of the service, e.g. of the travel, YYYY-MM-DD. |
-| service_end_date | [string](../scalar/#string) | optional | Last day of the service, YYYY-MM-DD. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| number | optional [string](../scalar/#string) | Number of the order, e.g. the purchase order, contract or invoice number. |
+| date | optional [string](../scalar/#string) | Date of the order, YYYY-MM-DD. |
+| amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | Total value of the order. It can differ from the payment amount: a payment can pay part of an order, and an order can be priced in another currency. |
+| currency | [string](../scalar/#string) | ISO 4217 currency code of amount, e.g. USD. |
+| product_category | optional [PaymentPurpose.Order.ProductCategory](#ivms101-PaymentPurpose-Order-ProductCategory) | What the order covers. A value the API does not define yet is accepted. |
+| items | repeated [PaymentPurpose.Order.Item](#ivms101-PaymentPurpose-Order-Item) | What was ordered, one entry per product or service. |
+| trade_terms | optional [PaymentPurpose.Order.TradeTerms](#ivms101-PaymentPurpose-Order-TradeTerms) | Agreed delivery terms. A value the API does not define yet is accepted. |
+| shipments | repeated [PaymentPurpose.Order.Shipment](#ivms101-PaymentPurpose-Order-Shipment) | The shipments of the goods, one entry per parcel or partial shipment. Empty before the goods ship, and for services. |
+| expected_shipment_date | optional [string](../scalar/#string) | Date the goods, or the ones not shipped yet, are expected to ship, YYYY-MM-DD. |
+| service_start_date | optional [string](../scalar/#string) | First day of the service, e.g. of the travel, YYYY-MM-DD. |
+| service_end_date | optional [string](../scalar/#string) | Last day of the service, YYYY-MM-DD. |
 
 
 <a name="ivms101-PaymentPurpose-Order-Item"></a>
@@ -67,17 +52,11 @@ the documents, the orders the payment pays for, and where the beneficiary sells.
 ### PaymentPurpose.Order.Item
 
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| name | [string](../scalar/#string) |  | Name of the product or service. |
-| quantity | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | optional | Number of units ordered. Unset for a service. |
-| unit_price | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | optional | Price of one unit, in the order's currency. Unset for a service. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| name | [string](../scalar/#string) | Name of the product or service. |
+| quantity | optional [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | Number of units ordered. Unset for a service. |
+| unit_price | optional [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) | Price of one unit, in the order's currency. Unset for a service. |
 
 
 <a name="ivms101-PaymentPurpose-Order-Shipment"></a>
@@ -85,17 +64,11 @@ the documents, the orders the payment pays for, and where the beneficiary sells.
 ### PaymentPurpose.Order.Shipment
 
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| method | [PaymentPurpose.Order.Shipment.ShippingMethod](#ivms101-PaymentPurpose-Order-Shipment-ShippingMethod) | optional | How the goods were sent. A value the API does not define yet is accepted. |
-| carrier | [string](../scalar/#string) |  | Company that carries the goods. |
-| tracking_number | [string](../scalar/#string) |  | Tracking or waybill number from the carrier. |
-
-
-
-
-
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| method | optional [PaymentPurpose.Order.Shipment.ShippingMethod](#ivms101-PaymentPurpose-Order-Shipment-ShippingMethod) | How the goods were sent. A value the API does not define yet is accepted. |
+| carrier | [string](../scalar/#string) | Company that carries the goods. |
+| tracking_number | [string](../scalar/#string) | Tracking or waybill number from the carrier. |
 
 
 <a name="ivms101-PaymentPurpose-SupportingDocument"></a>
@@ -103,20 +76,12 @@ the documents, the orders the payment pays for, and where the beneficiary sells.
 ### PaymentPurpose.SupportingDocument
 
 
-
-| Field | Type | Label | Description |
-| ----- | ---- | ----- | ----------- |
-| type | [PaymentPurpose.SupportingDocument.DocumentType](#ivms101-PaymentPurpose-SupportingDocument-DocumentType) |  | What the document is. A value the API does not define yet is accepted. |
-| url | [string](../scalar/#string) |  | Link to the document or page. It opens without signing in and stays reachable for at least 7 days after the payment is created. A payout provider that needs the document later keeps its own copy. |
-| number | [string](../scalar/#string) | optional | Number of the document, e.g. the contract or invoice number. |
-| date | [string](../scalar/#string) | optional | Date of the document, YYYY-MM-DD. |
-
-
-
-
-
-
- <!-- end messages -->
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| type | [PaymentPurpose.SupportingDocument.DocumentType](#ivms101-PaymentPurpose-SupportingDocument-DocumentType) | What the document is. A value the API does not define yet is accepted. |
+| url | [string](../scalar/#string) | Link to the document or page. It opens without signing in and stays reachable for at least 7 days after the payment is created. A payout provider that needs the document later keeps its own copy. |
+| number | optional [string](../scalar/#string) | Number of the document, e.g. the contract or invoice number. |
+| date | optional [string](../scalar/#string) | Date of the document, YYYY-MM-DD. |
 
 
 <a name="ivms101-PaymentPurpose-BeneficiaryRelationship"></a>
@@ -140,7 +105,6 @@ value.
 | BENEFICIARY_RELATIONSHIP_OTHER | 100 | A relationship that no other value covers. |
 
 
-
 <a name="ivms101-PaymentPurpose-Order-ProductCategory"></a>
 
 ### PaymentPurpose.Order.ProductCategory
@@ -162,7 +126,6 @@ What an order covers. A value never changes its meaning; a new meaning gets a ne
 | PRODUCT_CATEGORY_OTHER | 110 | A category that no other value covers. |
 
 
-
 <a name="ivms101-PaymentPurpose-Order-Shipment-ShippingMethod"></a>
 
 ### PaymentPurpose.Order.Shipment.ShippingMethod
@@ -177,7 +140,6 @@ How goods are sent. A value never changes its meaning; a new meaning gets a new 
 | SHIPPING_METHOD_LAND_TRANSPORT | 40 |  |
 | SHIPPING_METHOD_POSTAL_SERVICE | 50 |  |
 | SHIPPING_METHOD_OTHER | 60 | A method that no other value covers. |
-
 
 
 <a name="ivms101-PaymentPurpose-Order-TradeTerms"></a>
@@ -204,7 +166,6 @@ Delivery terms of an order. A value never changes its meaning; a new meaning get
 | TRADE_TERMS_DEQ | 140 | Delivered Ex Quay, from Incoterms 2000. |
 | TRADE_TERMS_DES | 150 | Delivered Ex Ship, from Incoterms 2000. |
 | TRADE_TERMS_OTHER | 160 | Terms that no other value covers. |
-
 
 
 <a name="ivms101-PaymentPurpose-Purpose"></a>
@@ -249,7 +210,6 @@ closest code and can be broader than the value. A value never changes its meanin
 | PURPOSE_OTHER | 310 | A purpose that no other value covers. ISO 20022 purpose code: OTHR. |
 
 
-
 <a name="ivms101-PaymentPurpose-SupportingDocument-DocumentType"></a>
 
 ### PaymentPurpose.SupportingDocument.DocumentType
@@ -271,8 +231,3 @@ What a supporting document is. A value never changes its meaning; a new meaning 
 | DOCUMENT_TYPE_INSURANCE_POLICY | 110 | An insurance policy. |
 | DOCUMENT_TYPE_STORE_PAGE | 120 | The page of the online store that the beneficiary runs for the originator. |
 | DOCUMENT_TYPE_OTHER | 130 | A document that no other type covers. |
-
-
- <!-- end enums -->
-
-
