@@ -249,6 +249,23 @@ This message has no fields defined.
 
 
 
+<a name="tzero-v1-payment-PaymentPurpose"></a>
+
+### PaymentPurpose
+Why the payment is made, and how the beneficiary is related to the originator.
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| code | [PaymentPurpose.Purpose](#tzero-v1-payment-PaymentPurpose-Purpose) | optional | Why the payment is made. |
+| relationship | [PaymentPurpose.BeneficiaryRelationship](#tzero-v1-payment-PaymentPurpose-BeneficiaryRelationship) | optional | How the beneficiary is related to the originator. |
+
+
+
+
+
+
+
 <a name="tzero-v1-payment-PayoutRate"></a>
 
 ### PayoutRate
@@ -320,6 +337,7 @@ One attribute value of the payment and the adjustment for it.
 | originator | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person that requests payment with the Payout Requester |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
 | originator_provider | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | optional | IVMS101 travel rule data of the Payout Requester's legal entity. Taken from the originator entity in the corresponding CreatePaymentRequest. |
+| payment_purpose | [PaymentPurpose](#tzero-v1-payment-PaymentPurpose) | optional | Why the payment is made and how the beneficiary is related to the originator, from the Payout Requester. |
 
 
 
@@ -574,6 +592,71 @@ This message has no fields defined.
 | ACCOUNT_TYPE_SETTLEMENT_OUT | 90 |  |
 | ACCOUNT_TYPE_PAYMENT_INTENT_IN | 100 |  |
 | ACCOUNT_TYPE_PAYMENT_INTENT_OUT | 110 |  |
+
+
+
+<a name="tzero-v1-payment-PaymentPurpose-BeneficiaryRelationship"></a>
+
+### PaymentPurpose.BeneficiaryRelationship
+How the beneficiary is related to the originator. A value never changes its meaning; a new meaning gets a new
+value.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| BENEFICIARY_RELATIONSHIP_UNSPECIFIED | 0 |  |
+| BENEFICIARY_RELATIONSHIP_SELF | 10 | The originator and the beneficiary are the same person or company. |
+| BENEFICIARY_RELATIONSHIP_SPOUSE | 20 | The beneficiary is the originator's spouse. |
+| BENEFICIARY_RELATIONSHIP_CHILD | 30 | The beneficiary is the originator's child. |
+| BENEFICIARY_RELATIONSHIP_PARENT | 40 | The beneficiary is the originator's parent. |
+| BENEFICIARY_RELATIONSHIP_SIBLING | 50 | The beneficiary is the originator's brother or sister. |
+| BENEFICIARY_RELATIONSHIP_AFFILIATED_COMPANY | 60 | The beneficiary is a company of the originator's group. |
+| BENEFICIARY_RELATIONSHIP_DIRECTOR_OR_SHAREHOLDER | 70 | The beneficiary is a person who is a director, legal representative or shareholder of the originator company, or a company in which the originator, a person, is one of those. |
+| BENEFICIARY_RELATIONSHIP_EMPLOYEE | 80 | The beneficiary is the originator's employee. |
+| BENEFICIARY_RELATIONSHIP_BUSINESS_COUNTERPARTY | 90 | The beneficiary sells goods or services to the originator or acts for it, such as a supplier, a service provider or an agent. |
+| BENEFICIARY_RELATIONSHIP_OTHER | 100 | A relationship that no other value covers. |
+
+
+
+<a name="tzero-v1-payment-PaymentPurpose-Purpose"></a>
+
+### PaymentPurpose.Purpose
+Why a payment is made. Pick the narrowest value that fits. The ISO 20022 purpose code named on a value is the
+closest code and can be broader than the value. A value never changes its meaning; a new meaning gets a new value.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| PURPOSE_UNSPECIFIED | 0 |  |
+| PURPOSE_OWN_ACCOUNT | 10 | The beneficiary account belongs to the originator. |
+| PURPOSE_ASSOCIATED_INDIVIDUAL_ACCOUNT | 20 | A transfer from a company to the account of a person associated with it, such as its legal representative, director or shareholder, that pays for no goods or services. |
+| PURPOSE_INTRAGROUP_TRANSFER | 30 | A transfer to a company of the originator's group that pays for no goods or services. ISO 20022 purpose code: INTC. |
+| PURPOSE_FAMILY_SUPPORT | 40 | Support for a member of the originator's family. |
+| PURPOSE_GOODS | 50 | Payment for goods. ISO 20022 purpose code: GDDS. |
+| PURPOSE_TECHNICAL_SERVICES | 60 | Payment for technical services, such as software development or IT services. ISO 20022 purpose code: SCVE. |
+| PURPOSE_CLOUD_SERVICES | 70 | Payment for cloud services, such as hosting, storage or online software. ISO 20022 purpose code: SCVE. |
+| PURPOSE_ADVERTISING | 80 | Payment for advertising services. ISO 20022 purpose code: SCVE. |
+| PURPOSE_LOGISTICS | 90 | Payment for logistics, warehousing or freight transport. ISO 20022 purpose code: SCVE. |
+| PURPOSE_HOTEL | 100 | Payment for hotel accommodation. ISO 20022 purpose code: TRVL. |
+| PURPOSE_AIRFARE | 110 | Payment for air tickets. ISO 20022 purpose code: AIRB. |
+| PURPOSE_TRAVEL | 120 | Payment for travel other than hotel stays and air tickets, such as rail or ferry tickets. ISO 20022 purpose code: TRVL. |
+| PURPOSE_LEGAL_SERVICES | 130 | Payment for legal services. ISO 20022 purpose code: SCVE. |
+| PURPOSE_CONSULTING | 140 | Payment for consulting or advisory services. ISO 20022 purpose code: ADCS. |
+| PURPOSE_ACCOUNTING_SERVICES | 150 | Payment for accounting services. ISO 20022 purpose code: SCVE. |
+| PURPOSE_TAX_SERVICES | 160 | Payment for tax services, such as tax filing. ISO 20022 purpose code: SCVE. |
+| PURPOSE_TAX_PAYMENT | 170 | Payment of a tax. ISO 20022 purpose code: TAXS. |
+| PURPOSE_INSURANCE | 180 | Payment of an insurance premium. ISO 20022 purpose code: INSU. |
+| PURPOSE_SALARY | 190 | Pay to an employee, such as a salary or wages. ISO 20022 purpose code: SALA. |
+| PURPOSE_LABOR_REMUNERATION | 200 | Pay for work by a person who is not an employee, such as a contractor. ISO 20022 purpose code: SCVE. |
+| PURPOSE_COMMISSION | 210 | Payment of a commission. ISO 20022 purpose code: COMM. |
+| PURPOSE_STORE_OPERATIONS | 220 | Payment for running an online store for the originator. ISO 20022 purpose code: SCVE. |
+| PURPOSE_BUSINESS_OPERATIONS | 230 | Operating costs of a business that no narrower purpose covers. ISO 20022 purpose code: BEXP. |
+| PURPOSE_RENT | 240 | Payment of rent. ISO 20022 purpose code: RENT. |
+| PURPOSE_UTILITIES | 250 | Payment for utilities, such as electricity, water or telecommunications. |
+| PURPOSE_STUDY_ABROAD | 260 | Payment for studying abroad, such as tuition. ISO 20022 purpose code: STDY. |
+| PURPOSE_MEDICAL | 270 | Payment for medical treatment. ISO 20022 purpose code: MDCS. |
+| PURPOSE_PROPERTY_PURCHASE | 280 | Payment for buying property. |
+| PURPOSE_INVESTMENT | 290 | Payment into an investment or wealth management product. ISO 20022 purpose code: INVS. |
+| PURPOSE_SPONSORSHIP | 300 | Payment of a sponsorship. ISO 20022 purpose code: ADCS. |
+| PURPOSE_OTHER | 310 | A purpose that no other value covers. ISO 20022 purpose code: OTHR. |
 
 
 
