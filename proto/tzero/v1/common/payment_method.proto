@@ -841,6 +841,11 @@ message PaymentDetails {
       max_len: 140
     }];
 
+    // Mainland China person in whose name the payment's balance-of-payments declaration is filed. Which party
+    // that person must represent is the payout provider's rule; a payout provider that needs a declarant refuses
+    // a payout without one.
+    optional Declarant declarant = 80;
+
     message Business {
       // Business license number (Unified Social Credit Code) - 18 digits or uppercase letters
       string license_number = 10 [(buf.validate.field).string = {
@@ -856,6 +861,27 @@ message PaymentDetails {
         min_len: 18,
         max_len: 18,
         pattern: "^[0-9]{17}[0-9X]$"
+      }];
+    }
+
+    message Declarant {
+      // Full name
+      string name = 10 [(buf.validate.field).string = {
+        min_len: 1,
+        max_len: 140
+      }];
+
+      // ID number - 17 digits followed by a digit or X
+      string id_number = 20 [(buf.validate.field).string = {
+        len: 18,
+        pattern: "^[0-9]{17}[0-9X]$"
+      }];
+
+      // Mobile number: digits, spaces, dashes and brackets, with an optional leading +
+      string mobile = 30 [(buf.validate.field).string = {
+        min_len: 1,
+        max_len: 20,
+        pattern: "^\\+?[0-9\\s\\-()]+$"
       }];
     }
   }

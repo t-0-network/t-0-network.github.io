@@ -85,6 +85,8 @@ value of ‘GEOG’) and/or nationalIdentification and/or customerNumber is requ
 | customer_number | [string](../scalar/#string) |  | Definition: The unique identification number applied by the VASP to customer. NOTE The specification has a descrepency in that 5.2.9.3.3 specifies an element name as "customerNumber", while the table in 5.2.9.1 calls that element "customerIdentification" |
 | national_identification | [NationalIdentification](#ivms101-NationalIdentification) |  | Definition: A distinct identifier used by governments of countries to uniquely identify a natural or legal person. |
 | country_of_registration | [string](../scalar/#string) |  | Definition: The country in which the legal person is registered. Constraint: The value used for the field country must be present on the ISO-3166-1 alpha-2 codes or the value XX. |
+| phone | [string](../scalar/#string) |  | Definition: phone number of the legal person. |
+| email | [string](../scalar/#string) |  | Definition: email address of the legal person. |
 
 
 

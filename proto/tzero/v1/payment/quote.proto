@@ -16,8 +16,9 @@ service QuoteService {
   /** Lists the active pay-out quotes the caller can transact against, grouped by currency, then
    * payment method: for each, the payout providers it holds a credit line with, the caller's
    * balance with each, and the tiered rate bands for each, at the attribute values agreed for the
-   * caller, else each payout provider's own default. Indicative — request the quote for an amount via
-   * GetQuote to act on one. */
+   * caller, else each payout provider's own default. With an amount, it prices the amount on every
+   * payment method of its currency, all from the same quote data, as GetQuote prices it on one, and a
+   * listed quote_id serves CreatePayment as one from GetQuote does; without one, the bands are indicative. */
   rpc GetQuotes(GetQuotesRequest) returns (GetQuotesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (tzero.v1.common.timeout) = {seconds: 30};
@@ -31,10 +32,32 @@ service QuoteService {
   }
 }
 
-message GetQuotesRequest {}
+message GetQuotesRequest {
+  /** The pay-out amount to price. Without it, every band of every currency is listed unpriced. */
+  Amount amount = 10;
+
+  /** A pay-out amount to price on every payment method of its currency. */
+  message Amount {
+    /** ISO 4217 pay-out currency code, e.g. EUR, GBP. */
+    string currency = 10 [(buf.validate.field).string = {len: 3, pattern: "^[A-Z]{3}$"}];
+
+    /** Amount to pay out, in currency. At most 2 decimal places and 14 integer digits; trailing zeros
+     * are allowed; otherwise InvalidArgument. */
+    tzero.v1.common.Decimal pay_out_amount = 20 [
+      (buf.validate.field).required = true,
+      (buf.validate.field).cel = {
+        message: "pay_out_amount must be greater than zero"
+        expression: "this.unscaled > 0"
+      }
+    ];
+
+    /** Attribute values the rates are adjusted for, each over the value agreed for the caller. */
+    PaymentAttributes attributes = 30;
+  }
+}
 
 message GetQuotesResponse {
-  // One entry per currency that has at least one quoting provider.
+  // One entry per currency that has at least one quoting provider; with an amount, at most the amount's currency.
   repeated CurrencyQuote quotes = 10;
 
   /** All pay-out quotes for one currency, grouped by payment method. */
@@ -51,7 +74,8 @@ message GetQuotesResponse {
         not_in: [0]
       }];
 
-      // The payout providers quoting this currency and method that the caller holds a credit line with.
+      // The payout providers quoting this currency and method that the caller holds a credit line with;
+      // with an amount, only those with a band that takes the amount.
       repeated ProviderQuote provider_quotes = 20 [(buf.validate.field).repeated = {min_items: 1}];
 
       /** The quotes of one payout provider for the enclosing currency and method: the caller's balance
@@ -63,7 +87,8 @@ message GetQuotesResponse {
         /** The caller's credit standing with this provider (USD, currency-agnostic). */
         ProviderBalance balance = 20 [(buf.validate.field).required = true];
 
-        // Tiered rate bands, ascending by max_amount.
+        // Tiered rate bands, ascending by max_amount; with an amount, only the band that takes the amount at
+        // the lowest settlement amount.
         repeated Quote quotes = 30 [(buf.validate.field).repeated = {min_items: 1}];
 
         /** The caller's credit line with the provider, in USD. */
@@ -109,6 +134,30 @@ message GetQuotesResponse {
             }
           ];
           google.protobuf.Timestamp expiration = 50 [(buf.validate.field).required = true];
+
+          /** What the requested amount costs on this band; set only when the request names an amount. */
+          Settlement settlement = 60;
+
+          /** The USD cost of the requested pay-out amount on the band. */
+          message Settlement {
+            /** USD to settle for the pay-out amount, the fixed charge included. */
+            tzero.v1.common.Decimal amount = 10 [
+              (buf.validate.field).required = true,
+              (buf.validate.field).cel = {
+                message: "amount must be greater than zero"
+                expression: "this.unscaled > 0"
+              }
+            ];
+            /** USD to prefund before the payment: amount less the provider balance's available, zero when
+             * available covers amount. */
+            tzero.v1.common.Decimal prefunding_amount = 20 [
+              (buf.validate.field).required = true,
+              (buf.validate.field).cel = {
+                message: "prefunding_amount must be non-negative"
+                expression: "this.unscaled >= 0"
+              }
+            ];
+          }
         }
       }
     }

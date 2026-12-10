@@ -21,7 +21,7 @@ Publishes quotes and creates pay-out payments. Every method is safe to retry.
 | CreatePayment | [CreatePaymentRequest](#tzero-v1-payment-CreatePaymentRequest) | [CreatePaymentResponse](#tzero-v1-payment-CreatePaymentResponse) | Creates a pay-out payment. With quote_id, the payment uses that quote from GetQuote; without it, the best quote is picked, as GetQuote does. |
 | ConfirmPayout | [ConfirmPayoutRequest](#tzero-v1-payment-ConfirmPayoutRequest) | [ConfirmPayoutResponse](#tzero-v1-payment-ConfirmPayoutResponse) | Reports that a payout is complete. Deprecated: use FinalizePayout. |
 | FinalizePayout | [FinalizePayoutRequest](#tzero-v1-payment-FinalizePayoutRequest) | [FinalizePayoutResponse](#tzero-v1-payment-FinalizePayoutResponse) | Reports the final result of a payout: success with an optional receipt, or failure with a reason. |
-| CompleteManualAmlCheck | [CompleteManualAmlCheckRequest](#tzero-v1-payment-CompleteManualAmlCheckRequest) | [CompleteManualAmlCheckResponse](#tzero-v1-payment-CompleteManualAmlCheckResponse) | Reports the result of a manual AML check on a payment. On approval, the response carries the updated settlement/payout amount and quotes. |
+| CompleteManualAmlCheck | [CompleteManualAmlCheckRequest](#tzero-v1-payment-CompleteManualAmlCheckRequest) | [CompleteManualAmlCheckResponse](#tzero-v1-payment-CompleteManualAmlCheckResponse) | Reports the result of a manual AML check on a payment. Pay out only after an `Approved` response, at the amounts it carries: an approval can still get `Rejected`. |
 
  <!-- end services -->
 
@@ -102,7 +102,7 @@ This message has no fields defined.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | pay_out_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Pay-out amount in the pay-out currency after the approval: the amount to pay out to the recipient. |
-| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Settlement amount of the payment in USD after the approval: the amount that the Payout Requester owes the Payout Provider for this pay-out. |
+| settlement_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Settlement amount of the payment in USD after the approval: the amount that the Payout Provider is owed for this pay-out. |
 | pay_out_quote_id | [int64](../scalar/#int64) |  | Unique identifier of the updated pay-out quote. |
 | pay_out_client_quote_id | [string](../scalar/#string) |  | `client_quote_id` of the updated pay-out quote. |
 | payout_rate | [PayoutRate](../payment_provider/#tzero-v1-payment-PayoutRate) |  | Rate and fix for the updated pay-out quote, with the adjustments of `PayoutRequest.payout_rate`. |
@@ -116,11 +116,13 @@ This message has no fields defined.
 <a name="tzero-v1-payment-CompleteManualAmlCheckResponse-Rejected"></a>
 
 ### CompleteManualAmlCheckResponse.Rejected
-Rejected means that the updated quotes were rejected by the Payout Requester, and the Payout Provider should not proceed
-with the payout.
+Rejected means that the payment failed, and the Payout Provider must not pay out. `reason` tells why.
 
 
-This message has no fields defined.
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| reason | [CompleteManualAmlCheckResponse.Rejected.Reason](#tzero-v1-payment-CompleteManualAmlCheckResponse-Rejected-Reason) |  |  |
+
 
 
 
@@ -166,13 +168,15 @@ This message has no fields defined.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| payment_client_id | [string](../scalar/#string) |  | Client id of the payment. To retry, resend the same id, also with a new amount or quote. Once accepted, the id returns that payment, or AlreadyExists if the amount, the currency, the originator_provider_legal_entity_id or an attribute value the payment's rate was adjusted for differs. A retry of a `failure` under a new id can pay the payment out twice. |
+| payment_client_id | [string](../scalar/#string) |  | Client id of the payment. To retry, resend the same id. A retry of a `failure` under a new id can pay the payment out twice. |
 | amount | [PaymentAmount](#tzero-v1-payment-PaymentAmount) |  | payment amount - should be either pay-out amount or settlement amount |
 | currency | [string](../scalar/#string) |  | pay-out currency |
 | payment_details | [tzero.v1.common.PaymentDetails](../common_payment_method/#tzero-v1-common-PaymentDetails) |  | pay-out payment details |
 | quote_id | [QuoteId](#tzero-v1-payment-QuoteId) | optional | a quote from GetQuote; without it, the best quote is picked |
 | attributes | [PaymentAttributes](#tzero-v1-payment-PaymentAttributes) |  | Attribute values the payment's rate is adjusted for, also when quote_id is set. After the pay-out fails with REASON_REJECTED_BY_BENEFICIARY for a wrong value, send the corrected payment under a new payment_client_id. |
+| ccp_id | [uint32](../scalar/#uint32) | optional | Central Counterparty (CCP) to route the payment through: the Payout Requester then owes the CCP for it. Without ccp_id the payment is direct, also at a quote_id that a GetQuote with ccp_id returned. |
 | travel_rule_data | [CreatePaymentRequest.TravelRuleData](#tzero-v1-payment-CreatePaymentRequest-TravelRuleData) |  | travel rule data |
+| legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Payout Requester (the originator provider). Required only when the provider has more than one. |
 
 
 
@@ -190,8 +194,7 @@ This message has no fields defined.
 | ----- | ---- | ----- | ----------- |
 | originator | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person that requests payment with the Payout Requester |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
-| originator_provider_legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Payout Requester. Required only when the provider has more than one. |
-| payment_purpose | [PaymentPurpose](../payment_provider/#tzero-v1-payment-PaymentPurpose) | optional | Why the payment is made and how the beneficiary is related to the originator. Passed to the payout provider unchanged. |
+| payment_purpose | [tzero.v1.common.PaymentPurpose](../scalar/#tzero-v1-common-PaymentPurpose) | optional | Why the payment is made, and the facts that support it. Passed to the payout provider unchanged. |
 
 
 
@@ -246,6 +249,7 @@ This message has no fields defined.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | reason | [CreatePaymentResponse.Failure.Reason](#tzero-v1-payment-CreatePaymentResponse-Failure-Reason) |  |  |
+| cause | [QuoteNotFoundCause](#tzero-v1-payment-QuoteNotFoundCause) |  | Why no quote serves the payment. Set only with REASON_QUOTE_NOT_FOUND. |
 
 
 
@@ -313,7 +317,7 @@ Deprecated: no longer used.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Payment receipt might contain metadata about payment recognizable by the Payout Requester. |
+| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Payment receipt might contain metadata about payment recognizable by the Payout Requester. Required, with the rail's reference set, when the PayoutRequest carries ccp_id; otherwise InvalidArgument. |
 
 
 
@@ -363,7 +367,7 @@ This message has no fields defined.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| success | [GetQuoteResponse.Success](#tzero-v1-payment-GetQuoteResponse-Success) |  | A suitable quote was found for the provided parameters, with available credit or pre-settlement option. Without ccp_id, use the returned quote_id to call CreatePayment. |
+| success | [GetQuoteResponse.Success](#tzero-v1-payment-GetQuoteResponse-Success) |  | A suitable quote was found for the provided parameters, with available credit or pre-settlement option. Use the returned quote_id to call CreatePayment, with the same ccp_id if one was sent. |
 | failure | [GetQuoteResponse.Failure](#tzero-v1-payment-GetQuoteResponse-Failure) |  | No quote can serve the request. The reason says why. |
 | all_quotes | [GetQuoteResponse.ProviderQuote](#tzero-v1-payment-GetQuoteResponse-ProviderQuote) | repeated | The best quote for the requested amount of each provider with a credit line; with ccp_id, of each provider reachable through the CCP. Returned with both success and failure. |
 
@@ -382,6 +386,7 @@ This message has no fields defined.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | reason | [GetQuoteResponse.Failure.Reason](#tzero-v1-payment-GetQuoteResponse-Failure-Reason) |  |  |
+| cause | [QuoteNotFoundCause](#tzero-v1-payment-QuoteNotFoundCause) |  | Why no quote serves the request. Set only with REASON_QUOTE_NOT_FOUND. |
 
 
 
@@ -403,7 +408,7 @@ Contains settlement status and calculated amounts for the payment request.
 | expiration | [google.protobuf.Timestamp](../scalar/#google-protobuf-Timestamp) |  | Quote validity period |
 | pay_out_amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Payout amount in payout currency |
 | settlement | [GetQuoteResponse.ProviderQuote.Settlement](#tzero-v1-payment-GetQuoteResponse-ProviderQuote-Settlement) |  | Settlement details for this quote |
-| executable | [bool](../scalar/#bool) |  | True when no pre-funding is required and ccp_limit_exceeded is false. A payment can then be initiated with this quote immediately, except with ccp_id: CreatePayment takes no CCP. |
+| executable | [bool](../scalar/#bool) |  | True when no pre-funding is required and ccp_limit_exceeded is false. A payment can then be initiated with this quote immediately. |
 | fix | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Fixed charge in USD per transfer for this provider's quote. |
 | ccp_limit_exceeded | [bool](../scalar/#bool) |  | True when the CCP's limit at this Payout Provider does not cover the amount; prefunding does not change that. Always false without ccp_id. |
 
@@ -578,6 +583,23 @@ This message has no fields defined.
  <!-- end messages -->
 
 
+<a name="tzero-v1-payment-CompleteManualAmlCheckResponse-Rejected-Reason"></a>
+
+### CompleteManualAmlCheckResponse.Rejected.Reason
+Additive-only. Consumers must treat unknown values as UNSPECIFIED.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| REASON_UNSPECIFIED | 0 |  |
+| REASON_AML_RISK_CHECK_FAILED | 10 | The Payout Provider rejected the payment in its CompleteManualAmlCheck decision. |
+| REASON_NO_QUOTE_AFTER_AML_APPROVAL | 20 | The Payout Provider approved, but has no live quote that fits the payment's currency, payment method and amount. Keep quotes published while payments are under review. |
+| REASON_QUOTE_REJECTED_AFTER_AML_APPROVAL | 30 | At the Payout Provider's current quote the amounts are worse for the Payout Requester, and the Payout Requester rejected them. |
+| REASON_QUOTE_NOT_CONFIRMED_AFTER_AML_APPROVAL | 40 | At the Payout Provider's current quote the amounts are worse for the Payout Requester, and the Payout Requester did not confirm them: it answered with an error, did not answer in time, or could not be reached. |
+| REASON_CREDIT_LIMIT_EXCEEDED_AFTER_AML_APPROVAL | 50 | At the Payout Provider's current quote the settlement amount no longer fits the Payout Requester's credit line: with the Payout Provider, or with the CCP for a payment through a CCP. |
+| REASON_CCP_LIMIT_EXCEEDED_AFTER_AML_APPROVAL | 60 | At the Payout Provider's current quote the settlement amount no longer fits the credit line that the Payout Provider gives the CCP of a payment through a CCP. |
+
+
+
 <a name="tzero-v1-payment-CreatePaymentResponse-Failure-Reason"></a>
 
 ### CreatePaymentResponse.Failure.Reason
@@ -586,12 +608,13 @@ This message has no fields defined.
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | REASON_UNSPECIFIED | 0 |  |
-| REASON_QUOTE_NOT_FOUND | 10 | No quote fits the currency, payment method and amount, no credit line exists, or no Payout Provider takes the payment's attribute values. |
-| REASON_CREDIT_OR_PREDEPOSIT_REQUIRED | 20 | Quotes exist, but no credit line covers the amount. GetQuote shows the prefunding each provider needs. |
+| REASON_QUOTE_NOT_FOUND | 10 | No quote serves the currency, payment method and amount, or the Payout Provider of quote_id does not take the payment's attribute values. cause says why. |
+| REASON_CREDIT_OR_PREDEPOSIT_REQUIRED | 20 | Quotes exist, but the credit line does not cover the amount: the one with the Payout Provider, or with the CCP when ccp_id is set. GetQuote shows the prefunding each quote needs. |
 | REASON_AMOUNT_EXCEEDS_QUOTE_BAND | 30 | The amount is above the pinned quote's maximum. Retry with a smaller amount, or with a new quote from GetQuote. |
 | REASON_QUOTE_EXPIRED | 40 | The pinned quote has expired. Retry with a new quote from GetQuote. |
-| REASON_QUOTE_ID_UNKNOWN | 50 | The pinned quote id is unknown. A retry with the same quote id fails again. |
+| REASON_QUOTE_ID_UNKNOWN | 50 | The pinned quote id is unknown, or its Payout Provider is not reachable through the CCP. A retry with the same quote id fails again. |
 | REASON_AMOUNT_TOO_SMALL | 60 | The settlement_amount is too small to pay out anything after the quote's fix. Retry with a larger settlement_amount. |
+| REASON_CCP_LIMIT_EXCEEDED | 70 | The CCP's limit at the Payout Provider does not cover the amount, and prefunding does not change that. Retry later or with a smaller amount. |
 
 
 
@@ -603,10 +626,23 @@ This message has no fields defined.
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | REASON_UNSPECIFIED | 0 |  |
-| REASON_QUOTE_NOT_FOUND | 10 | No quote fits the currency, payment method and amount, no credit line exists, no Payout Provider is reachable through the CCP, or no Payout Provider takes the payment's attribute values. |
+| REASON_QUOTE_NOT_FOUND | 10 | No quote serves the currency, payment method and amount. cause says why. |
 | REASON_CREDIT_OR_PREDEPOSIT_REQUIRED | 20 | Quotes exist, but no credit line covers the amount. all_quotes shows the prefunding each quote needs. |
 | REASON_AMOUNT_TOO_SMALL | 30 | The settlement_amount is too small to pay out anything after the quote's fix. Retry with a larger settlement_amount. |
 | REASON_CCP_LIMIT_EXCEEDED | 40 | Quotes exist, but each has ccp_limit_exceeded set. Retry later or with a smaller amount. |
+
+
+
+<a name="tzero-v1-payment-QuoteNotFoundCause"></a>
+
+### QuoteNotFoundCause
+Why no quote serves a request that fails with REASON_QUOTE_NOT_FOUND.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| QUOTE_NOT_FOUND_CAUSE_UNSPECIFIED | 0 | No cause is named: no quote is available to the Payout Requester for the currency and payment method, or no named cause holds for every such quote. |
+| QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED | 10 | An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. The value is one in attributes or one agreed for the Payout Requester. Check attributes; when they are correct, contact t-0. |
+| QUOTE_NOT_FOUND_CAUSE_AMOUNT_TOO_LARGE | 20 | The amount is above the maximum of every quote available to the Payout Requester for the currency and payment method. Retry with a smaller amount. |
 
 
 

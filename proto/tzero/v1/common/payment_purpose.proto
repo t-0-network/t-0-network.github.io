@@ -1,0 +1,347 @@
+syntax = "proto3";
+
+package tzero.v1.common;
+
+import "buf/validate/validate.proto";
+import "tzero/v1/common/common.proto";
+
+/**
+ * Why the payment is made, and the facts that support it: how the originator and the beneficiary are related,
+ * the documents, the orders the payment pays for, and where the beneficiary sells.
+ */
+message PaymentPurpose {
+  /** Why the payment is made. A value the API does not define yet is accepted. */
+  optional Purpose code = 10 [(buf.validate.field).enum = {not_in: [0]}];
+
+  /** How the beneficiary is related to the originator. A value the API does not define yet is accepted. */
+  optional BeneficiaryRelationship relationship = 20 [(buf.validate.field).enum = {not_in: [0]}];
+
+  /** Documents that support the payment, one entry per document. Several entries can share a type. */
+  repeated SupportingDocument documents = 30 [(buf.validate.field).repeated.max_items = 20];
+
+  /** The orders the payment pays for, one entry per order. */
+  repeated Order orders = 40 [(buf.validate.field).repeated.max_items = 20];
+
+  /** Where the beneficiary sells, e.g. a marketplace, a shop system or its own online store. */
+  optional string beneficiary_sales_platform = 50 [(buf.validate.field).string = {
+    min_len: 1,
+    max_len: 140
+  }];
+
+  /** The beneficiary's website. */
+  optional string beneficiary_website = 60 [(buf.validate.field).string = {
+    uri: true,
+    prefix: "https://",
+    max_len: 2048
+  }];
+
+  // Why a payment is made. Pick the narrowest value that fits. The ISO 20022 purpose code named on a value is the
+  // closest code and can be broader than the value. A value never changes its meaning; a new meaning gets a new value.
+  enum Purpose {
+    PURPOSE_UNSPECIFIED = 0;
+    // The beneficiary account belongs to the originator.
+    PURPOSE_OWN_ACCOUNT = 10;
+    // A transfer from a company to the account of a person associated with it, such as its legal
+    // representative, director or shareholder, that pays for no goods or services.
+    PURPOSE_ASSOCIATED_INDIVIDUAL_ACCOUNT = 20;
+    // A transfer to a company of the originator's group that pays for no goods or services.
+    // ISO 20022 purpose code: INTC.
+    PURPOSE_INTRAGROUP_TRANSFER = 30;
+    // Support for a member of the originator's family.
+    PURPOSE_FAMILY_SUPPORT = 40;
+    // Payment for goods. ISO 20022 purpose code: GDDS.
+    PURPOSE_GOODS = 50;
+    // Payment for technical services, such as software development or IT services. ISO 20022 purpose code: SCVE.
+    PURPOSE_TECHNICAL_SERVICES = 60;
+    // Payment for cloud services, such as hosting, storage or online software. ISO 20022 purpose code: SCVE.
+    PURPOSE_CLOUD_SERVICES = 70;
+    // Payment for advertising services. ISO 20022 purpose code: SCVE.
+    PURPOSE_ADVERTISING = 80;
+    // Payment for logistics, warehousing or freight transport. ISO 20022 purpose code: SCVE.
+    PURPOSE_LOGISTICS = 90;
+    // Payment for hotel accommodation. ISO 20022 purpose code: TRVL.
+    PURPOSE_HOTEL = 100;
+    // Payment for air tickets. ISO 20022 purpose code: AIRB.
+    PURPOSE_AIRFARE = 110;
+    // Payment for travel other than hotel stays and air tickets, such as rail or ferry tickets.
+    // ISO 20022 purpose code: TRVL.
+    PURPOSE_TRAVEL = 120;
+    // Payment for legal services. ISO 20022 purpose code: SCVE.
+    PURPOSE_LEGAL_SERVICES = 130;
+    // Payment for consulting or advisory services. ISO 20022 purpose code: ADCS.
+    PURPOSE_CONSULTING = 140;
+    // Payment for accounting services. ISO 20022 purpose code: SCVE.
+    PURPOSE_ACCOUNTING_SERVICES = 150;
+    // Payment for tax services, such as tax filing. ISO 20022 purpose code: SCVE.
+    PURPOSE_TAX_SERVICES = 160;
+    // Payment of a tax. ISO 20022 purpose code: TAXS.
+    PURPOSE_TAX_PAYMENT = 170;
+    // Payment of an insurance premium. ISO 20022 purpose code: INSU.
+    PURPOSE_INSURANCE = 180;
+    // Pay to an employee, such as a salary or wages. ISO 20022 purpose code: SALA.
+    PURPOSE_SALARY = 190;
+    // Pay for work by a person who is not an employee, such as a contractor. ISO 20022 purpose code: SCVE.
+    PURPOSE_LABOR_REMUNERATION = 200;
+    // Payment of a commission. ISO 20022 purpose code: COMM.
+    PURPOSE_COMMISSION = 210;
+    // Payment for running an online store for the originator. ISO 20022 purpose code: SCVE.
+    PURPOSE_STORE_OPERATIONS = 220;
+    // Operating costs of a business that no narrower purpose covers. ISO 20022 purpose code: BEXP.
+    PURPOSE_BUSINESS_OPERATIONS = 230;
+    // Payment of rent. ISO 20022 purpose code: RENT.
+    PURPOSE_RENT = 240;
+    // Payment for utilities, such as electricity, water or telecommunications.
+    PURPOSE_UTILITIES = 250;
+    // Payment for studying abroad, such as tuition. ISO 20022 purpose code: STDY.
+    PURPOSE_STUDY_ABROAD = 260;
+    // Payment for medical treatment. ISO 20022 purpose code: MDCS.
+    PURPOSE_MEDICAL = 270;
+    // Payment for buying property.
+    PURPOSE_PROPERTY_PURCHASE = 280;
+    // Payment into an investment or wealth management product. ISO 20022 purpose code: INVS.
+    PURPOSE_INVESTMENT = 290;
+    // Payment of a sponsorship. ISO 20022 purpose code: ADCS.
+    PURPOSE_SPONSORSHIP = 300;
+    // A purpose that no other value covers. ISO 20022 purpose code: OTHR.
+    PURPOSE_OTHER = 310;
+  }
+
+  // How the beneficiary is related to the originator. A value never changes its meaning; a new meaning gets a new
+  // value.
+  enum BeneficiaryRelationship {
+    BENEFICIARY_RELATIONSHIP_UNSPECIFIED = 0;
+    // The originator and the beneficiary are the same person or company.
+    BENEFICIARY_RELATIONSHIP_SELF = 10;
+    // The beneficiary is the originator's spouse.
+    BENEFICIARY_RELATIONSHIP_SPOUSE = 20;
+    // The beneficiary is the originator's child.
+    BENEFICIARY_RELATIONSHIP_CHILD = 30;
+    // The beneficiary is the originator's parent.
+    BENEFICIARY_RELATIONSHIP_PARENT = 40;
+    // The beneficiary is the originator's brother or sister.
+    BENEFICIARY_RELATIONSHIP_SIBLING = 50;
+    // The beneficiary is a company of the originator's group.
+    BENEFICIARY_RELATIONSHIP_AFFILIATED_COMPANY = 60;
+    // The beneficiary is a person who is a director, legal representative or shareholder of the originator
+    // company, or a company in which the originator, a person, is one of those.
+    BENEFICIARY_RELATIONSHIP_DIRECTOR_OR_SHAREHOLDER = 70;
+    // The beneficiary is the originator's employee.
+    BENEFICIARY_RELATIONSHIP_EMPLOYEE = 80;
+    // The beneficiary sells goods or services to the originator or acts for it, such as a supplier, a service
+    // provider or an agent.
+    BENEFICIARY_RELATIONSHIP_BUSINESS_COUNTERPARTY = 90;
+    // A relationship that no other value covers.
+    BENEFICIARY_RELATIONSHIP_OTHER = 100;
+  }
+
+  message SupportingDocument {
+    /** What the document is. A value the API does not define yet is accepted. */
+    DocumentType type = 10 [(buf.validate.field).enum = {not_in: [0]}];
+
+    /**
+     * Link to the document or page. It opens without signing in and stays reachable for at least 7 days after the
+     * payment is created. A payout provider that needs the document later keeps its own copy.
+     */
+    optional string url = 20 [(buf.validate.field).string = {
+      uri: true,
+      prefix: "https://",
+      max_len: 2048
+    }];
+
+    /** Number of the document, e.g. the contract or invoice number. */
+    optional string number = 30 [(buf.validate.field).string = {
+      min_len: 1,
+      max_len: 140
+    }];
+
+    /** Date of the document, YYYY-MM-DD. */
+    optional string date = 40 [(buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"];
+
+    // What a supporting document is. A value never changes its meaning; a new meaning gets a new value.
+    enum DocumentType {
+      DOCUMENT_TYPE_UNSPECIFIED = 0;
+      // A contract between the originator and the beneficiary.
+      DOCUMENT_TYPE_CONTRACT = 10;
+      // An order or a booking, such as a purchase order or a travel booking.
+      DOCUMENT_TYPE_ORDER = 20;
+      // A proforma invoice.
+      DOCUMENT_TYPE_PROFORMA_INVOICE = 30;
+      // An invoice, such as a commercial invoice or a service invoice.
+      DOCUMENT_TYPE_INVOICE = 40;
+      // A logistics or customs document showing that the goods have shipped, such as a waybill.
+      DOCUMENT_TYPE_PROOF_OF_SHIPMENT = 50;
+      // Evidence that the service was delivered, such as a delivery record or a customer confirmation.
+      DOCUMENT_TYPE_PROOF_OF_FULFILMENT = 60;
+      // Communications from the first price inquiry to the order confirmation.
+      DOCUMENT_TYPE_ORDER_COMMUNICATIONS = 70;
+      // Communications that arrange the shipment.
+      DOCUMENT_TYPE_SHIPPING_COMMUNICATIONS = 80;
+      // A document showing that the originator and the beneficiary belong to one group, such as an ownership chart.
+      DOCUMENT_TYPE_PROOF_OF_AFFILIATION = 90;
+      // A document showing a family relationship, such as a household register.
+      DOCUMENT_TYPE_PROOF_OF_RELATIONSHIP = 100;
+      // An insurance policy.
+      DOCUMENT_TYPE_INSURANCE_POLICY = 110;
+      // The page of the online store that the beneficiary runs for the originator.
+      DOCUMENT_TYPE_STORE_PAGE = 120;
+      // A document that no other type covers.
+      DOCUMENT_TYPE_OTHER = 130;
+    }
+  }
+
+  message Order {
+    /** Number of the order, e.g. the purchase order, contract or invoice number. */
+    optional string number = 10 [(buf.validate.field).string = {
+      min_len: 1,
+      max_len: 140
+    }];
+
+    /** Date of the order, YYYY-MM-DD. */
+    optional string date = 20 [(buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"];
+
+    /**
+     * Total value of the order. It can differ from the payment amount: a payment can pay part of an order, and an
+     * order can be priced in another currency.
+     */
+    Decimal amount = 30 [
+      (buf.validate.field).required = true,
+      (buf.validate.field).cel = {
+        message: "amount must be greater than zero"
+        expression: "this.unscaled > 0"
+      }
+    ];
+
+    /** ISO 4217 currency code of amount, e.g. USD. */
+    string currency = 40 [(buf.validate.field).string = {
+      len: 3,
+      pattern: "^[A-Z]{3}$"
+    }];
+
+    /** What the order covers. A value the API does not define yet is accepted. */
+    optional ProductCategory product_category = 50 [(buf.validate.field).enum = {not_in: [0]}];
+
+    /** What was ordered, one entry per product or service. */
+    repeated Item items = 60 [(buf.validate.field).repeated.max_items = 100];
+
+    /** Agreed delivery terms. A value the API does not define yet is accepted. */
+    optional TradeTerms trade_terms = 70 [(buf.validate.field).enum = {not_in: [0]}];
+
+    /**
+     * The shipments of the goods, one entry per parcel or partial shipment. Empty before the goods ship, and for
+     * services.
+     */
+    repeated Shipment shipments = 80 [(buf.validate.field).repeated.max_items = 20];
+
+    /** Date the goods, or the ones not shipped yet, are expected to ship, YYYY-MM-DD. */
+    optional string expected_shipment_date = 90 [(buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"];
+
+    /** First day of the service, e.g. of the travel, YYYY-MM-DD. */
+    optional string service_start_date = 100 [(buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"];
+
+    /** Last day of the service, YYYY-MM-DD. */
+    optional string service_end_date = 110 [(buf.validate.field).string.pattern = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"];
+
+    // What an order covers. A value never changes its meaning; a new meaning gets a new value.
+    enum ProductCategory {
+      PRODUCT_CATEGORY_UNSPECIFIED = 0;
+      PRODUCT_CATEGORY_APPAREL = 10;
+      PRODUCT_CATEGORY_FOOD = 20;
+      PRODUCT_CATEGORY_ELECTRONICS = 30;
+      PRODUCT_CATEGORY_BAGS_AND_LUGGAGE = 40;
+      PRODUCT_CATEGORY_DAILY_NECESSITIES = 50;
+      PRODUCT_CATEGORY_HEALTH_SUPPLEMENTS = 60;
+      PRODUCT_CATEGORY_COSMETICS = 70;
+      PRODUCT_CATEGORY_HOME_APPLIANCES = 80;
+      PRODUCT_CATEGORY_SOFTWARE = 90;
+      PRODUCT_CATEGORY_GAMES = 100;
+      // A category that no other value covers.
+      PRODUCT_CATEGORY_OTHER = 110;
+    }
+
+    // Delivery terms of an order. A value never changes its meaning; a new meaning gets a new value.
+    enum TradeTerms {
+      TRADE_TERMS_UNSPECIFIED = 0;
+      // Ex Works.
+      TRADE_TERMS_EXW = 10;
+      // Free Carrier.
+      TRADE_TERMS_FCA = 20;
+      // Carriage Paid To.
+      TRADE_TERMS_CPT = 30;
+      // Carriage and Insurance Paid To.
+      TRADE_TERMS_CIP = 40;
+      // Delivered at Place.
+      TRADE_TERMS_DAP = 50;
+      // Delivered at Place Unloaded.
+      TRADE_TERMS_DPU = 60;
+      // Delivered Duty Paid.
+      TRADE_TERMS_DDP = 70;
+      // Free Alongside Ship.
+      TRADE_TERMS_FAS = 80;
+      // Free On Board.
+      TRADE_TERMS_FOB = 90;
+      // Cost and Freight.
+      TRADE_TERMS_CFR = 100;
+      // Cost, Insurance and Freight.
+      TRADE_TERMS_CIF = 110;
+      // Delivered at Frontier, from Incoterms 2000.
+      TRADE_TERMS_DAF = 120;
+      // Delivered Duty Unpaid, from Incoterms 2000.
+      TRADE_TERMS_DDU = 130;
+      // Delivered Ex Quay, from Incoterms 2000.
+      TRADE_TERMS_DEQ = 140;
+      // Delivered Ex Ship, from Incoterms 2000.
+      TRADE_TERMS_DES = 150;
+      // Terms that no other value covers.
+      TRADE_TERMS_OTHER = 160;
+    }
+
+    message Item {
+      /** Name of the product or service. */
+      string name = 10 [(buf.validate.field).string = {
+        min_len: 1,
+        max_len: 140
+      }];
+
+      /** Number of units ordered. Unset for a service. */
+      optional Decimal quantity = 20 [(buf.validate.field).cel = {
+        message: "quantity must be greater than zero"
+        expression: "this.unscaled > 0"
+      }];
+
+      /** Price of one unit, in the order's currency. Unset for a service. */
+      optional Decimal unit_price = 30 [(buf.validate.field).cel = {
+        message: "unit_price must be non-negative"
+        expression: "this.unscaled >= 0"
+      }];
+    }
+
+    message Shipment {
+      /** How the goods were sent. A value the API does not define yet is accepted. */
+      optional ShippingMethod method = 10 [(buf.validate.field).enum = {not_in: [0]}];
+
+      /** Company that carries the goods. */
+      string carrier = 20 [(buf.validate.field).string = {
+        min_len: 1,
+        max_len: 140
+      }];
+
+      /** Tracking or waybill number from the carrier. */
+      string tracking_number = 30 [(buf.validate.field).string = {
+        min_len: 1,
+        max_len: 140
+      }];
+
+      // How goods are sent. A value never changes its meaning; a new meaning gets a new value.
+      enum ShippingMethod {
+        SHIPPING_METHOD_UNSPECIFIED = 0;
+        SHIPPING_METHOD_AIR_FREIGHT = 10;
+        SHIPPING_METHOD_SEA_FREIGHT = 20;
+        SHIPPING_METHOD_EXPRESS_COURIER = 30;
+        SHIPPING_METHOD_LAND_TRANSPORT = 40;
+        SHIPPING_METHOD_POSTAL_SERVICE = 50;
+        // A method that no other value covers.
+        SHIPPING_METHOD_OTHER = 60;
+      }
+    }
+  }
+}
