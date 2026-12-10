@@ -155,6 +155,7 @@ The China National Advanced Payment System
 | business | [PaymentDetails.Cnaps.Business](#tzero-v1-common-PaymentDetails-Cnaps-Business) |  |  |
 | person | [PaymentDetails.Cnaps.Person](#tzero-v1-common-PaymentDetails-Cnaps-Person) |  |  |
 | payment_reference | [string](../scalar/#string) |  | Payment reference/description (optional) |
+| declarant | [PaymentDetails.Cnaps.Declarant](#tzero-v1-common-PaymentDetails-Cnaps-Declarant) | optional | Mainland China person in whose name the payment's balance-of-payments declaration is filed. Which party that person must represent is the payout provider's rule; a payout provider that needs a declarant refuses a payout without one. |
 
 
 
@@ -171,6 +172,24 @@ The China National Advanced Payment System
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | license_number | [string](../scalar/#string) |  | Business license number (Unified Social Credit Code) - 18 digits or uppercase letters |
+
+
+
+
+
+
+
+<a name="tzero-v1-common-PaymentDetails-Cnaps-Declarant"></a>
+
+### PaymentDetails.Cnaps.Declarant
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| name | [string](../scalar/#string) |  | Full name |
+| id_number | [string](../scalar/#string) |  | ID number - 17 digits followed by a digit or X |
+| mobile | [string](../scalar/#string) |  | Mobile number: digits, spaces, dashes and brackets, with an optional leading + |
 
 
 

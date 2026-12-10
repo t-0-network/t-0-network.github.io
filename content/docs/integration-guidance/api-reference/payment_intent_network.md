@@ -46,7 +46,7 @@ Request to confirm that funds have been received from the end-user.
 | confirmation_code | [string](../scalar/#string) |  | Confirmation code received in GetPaymentDetailsRequest along with the payment_intent_id. Guards against confirming the wrong payment intent; a mismatch is rejected with REJECT_REASON_CONFIRMATION_CODE_MISMATCH. |
 | payment_method | [tzero.v1.common.PaymentMethodType](../common_payment_method/#tzero-v1-common-PaymentMethodType) |  | The payment method used by the end-user. Must match one of the payment methods returned in CreatePaymentIntentResponse. |
 | transaction_reference | [string](../scalar/#string) |  | Pay-in's rail-native reference (SEPA EndToEndId, SWIFT UETR, PIX e2e_id) — do not generate. Forwarded to the Collection Requester for end-to-end tracking and dispute resolution. |
-| originator_provider_legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity ID of the Collection Provider that received the funds. Required when the provider has multiple registered legal entities. If the provider has a single entity, this field may be omitted. |
+| legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Collection Provider (the originator provider). Required only when the provider has more than one. |
 
 
 
@@ -115,11 +115,12 @@ Request to create a new payment intent.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| external_reference | [string](../scalar/#string) |  | Provider-supplied unique identifier for this payment intent. Used for idempotency - subsequent requests with the same external_reference return the first response; another currency or amount fails with ALREADY_EXISTS, and so does a travel_rule_data.beneficiary_provider_legal_entity_id other than the legal entity the intent was created for. Should be unique per Collection Requester. |
+| external_reference | [string](../scalar/#string) |  | Provider-supplied unique identifier for this payment intent, unique per Collection Requester. A repeat with the same external_reference returns the first response. |
 | currency | [string](../scalar/#string) |  | Pay-in currency code in ISO 4217 format. The currency that the end-user will pay in. |
 | amount | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Pay-in amount in the specified currency. The exact fiat amount the end-user should pay. At most 2 decimal places and 14 integer digits; trailing zeros are allowed; otherwise InvalidArgument. |
 | travel_rule_data | [CreatePaymentIntentRequest.TravelRuleData](#tzero-v1-payment_intent-CreatePaymentIntentRequest-TravelRuleData) |  | Travel rule compliance data. Required for regulatory compliance under FATF guidelines. |
 | pay_in_provider_ids | [uint32](../scalar/#uint32) | repeated | Optional list of Collection Provider IDs to consider. When specified, only quotes from these providers will be used. When empty, all available providers are considered. |
+| legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Collection Requester (the beneficiary provider). Required only when the provider has more than one. |
 
 
 
@@ -136,7 +137,6 @@ Travel rule data containing originator information.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | The natural or legal person or legal arrangement who is identified as the receiver of the requested payment. |
-| beneficiary_provider_legal_entity_id | [uint32](../scalar/#uint32) | optional | Legal entity of the Collection Requester. Required only when the provider has more than one. |
 | payer | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | optional | Optional travel rule data of the payer |
 
 
