@@ -6,6 +6,7 @@ import "tzero/v1/common/common.proto";
 import "tzero/v1/common/timeout.proto";
 import "tzero/v1/common/payment_attribute.proto";
 import "tzero/v1/common/payment_method.proto";
+import "tzero/v1/common/payment_purpose.proto";
 import "tzero/v1/common/payment_receipt.proto";
 import "tzero/v1/payment/provider.proto";
 import "ivms101/v1/ivms/ivms101.proto";
@@ -60,7 +61,7 @@ service NetworkService {
 
   /**
    * Reports the result of a manual AML check on a payment.
-   * On approval, the response carries the updated settlement/payout amount and quotes.
+   * Pay out only after an `Approved` response, at the amounts it carries: an approval can still get `Rejected`.
    */
   rpc CompleteManualAmlCheck(CompleteManualAmlCheckRequest) returns (CompleteManualAmlCheckResponse) {
     option idempotency_level = IDEMPOTENT;
@@ -172,7 +173,7 @@ message GetQuoteResponse {
     option (buf.validate.oneof).required = true;
     /**
      * A suitable quote was found for the provided parameters, with available credit or pre-settlement option.
-     * Without ccp_id, use the returned quote_id to call CreatePayment.
+     * Use the returned quote_id to call CreatePayment, with the same ccp_id if one was sent.
      */
     Success success = 20;
     /**
@@ -205,10 +206,12 @@ message GetQuoteResponse {
   message Failure {
     Reason reason = 10;
 
+    // Why no quote serves the request. Set only with REASON_QUOTE_NOT_FOUND.
+    QuoteNotFoundCause cause = 20;
+
     enum Reason {
       REASON_UNSPECIFIED = 0;
-      // No quote fits the currency, payment method and amount, no credit line exists, no Payout Provider
-      // is reachable through the CCP, or no Payout Provider takes the payment's attribute values.
+      // No quote serves the currency, payment method and amount. cause says why.
       REASON_QUOTE_NOT_FOUND = 10;
       // Quotes exist, but no credit line covers the amount.
       // all_quotes shows the prefunding each quote needs.
@@ -237,7 +240,7 @@ message GetQuoteResponse {
     Settlement settlement = 50 [(buf.validate.field).required = true]; // Settlement details for this quote
 
     // True when no pre-funding is required and ccp_limit_exceeded is false. A payment can then be
-    // initiated with this quote immediately, except with ccp_id: CreatePayment takes no CCP.
+    // initiated with this quote immediately.
     bool executable = 60;
 
     /** Fixed charge in USD per transfer for this provider's quote. */
@@ -267,9 +270,7 @@ message GetQuoteResponse {
 
 message CreatePaymentRequest{
   /**
-   * Client id of the payment. To retry, resend the same id, also with a new amount or quote.
-   * Once accepted, the id returns that payment, or AlreadyExists if the amount, the currency,
-   * the originator_provider_legal_entity_id or an attribute value the payment's rate was adjusted for differs.
+   * Client id of the payment. To retry, resend the same id.
    * A retry of a `failure` under a new id can pay the payment out twice.
    */
   string payment_client_id = 10 [(buf.validate.field).string = {
@@ -287,7 +288,17 @@ message CreatePaymentRequest{
   // REASON_REJECTED_BY_BENEFICIARY for a wrong value, send the corrected payment under a new payment_client_id.
   PaymentAttributes attributes = 80;
 
+  // Central Counterparty (CCP) to route the payment through: the Payout Requester then owes the CCP for
+  // it. Without ccp_id the payment is direct, also at a quote_id that a GetQuote with ccp_id returned.
+  optional uint32 ccp_id = 90 [(buf.validate.field).uint32 = {gt: 0, lte: 2147483647}];
+
   TravelRuleData travel_rule_data = 100 [(buf.validate.field).required = true]; // travel rule data
+
+  /**
+   * Legal entity of the Payout Requester (the originator provider).
+   * Required only when the provider has more than one.
+   */
+  optional uint32 legal_entity_id = 110 [(buf.validate.field).uint32.gt = 0];
 
   message TravelRuleData {
     /**
@@ -301,16 +312,13 @@ message CreatePaymentRequest{
      */
     repeated ivms101.Person beneficiary = 20 [(buf.validate.field).repeated.min_items = 1];
 
-    /**
-     * Legal entity of the Payout Requester. Required only when the provider has more than one.
-     */
-    optional uint32 originator_provider_legal_entity_id = 30 [(buf.validate.field).uint32.gt = 0];
+    reserved 30; // was: optional uint32 originator_provider_legal_entity_id
+    reserved "originator_provider_legal_entity_id";
 
     /**
-     * Why the payment is made and how the beneficiary is related to the originator. Passed to the payout
-     * provider unchanged.
+     * Why the payment is made, and the facts that support it. Passed to the payout provider unchanged.
      */
-    optional PaymentPurpose payment_purpose = 40;
+    optional tzero.v1.common.PaymentPurpose payment_purpose = 40;
   }
 }
 
@@ -358,24 +366,31 @@ message CreatePaymentResponse {
   message Failure {
     Reason reason = 10;
 
+    // Why no quote serves the payment. Set only with REASON_QUOTE_NOT_FOUND.
+    QuoteNotFoundCause cause = 20;
+
     enum Reason {
       REASON_UNSPECIFIED = 0;
-      // No quote fits the currency, payment method and amount, no credit line exists, or no Payout Provider
-      // takes the payment's attribute values.
+      // No quote serves the currency, payment method and amount, or the Payout Provider of quote_id does not
+      // take the payment's attribute values. cause says why.
       REASON_QUOTE_NOT_FOUND = 10;
-      // Quotes exist, but no credit line covers the amount.
-      // GetQuote shows the prefunding each provider needs.
+      // Quotes exist, but the credit line does not cover the amount: the one with the Payout Provider, or
+      // with the CCP when ccp_id is set. GetQuote shows the prefunding each quote needs.
       REASON_CREDIT_OR_PREDEPOSIT_REQUIRED = 20;
       // The amount is above the pinned quote's maximum.
       // Retry with a smaller amount, or with a new quote from GetQuote.
       REASON_AMOUNT_EXCEEDS_QUOTE_BAND = 30;
       // The pinned quote has expired. Retry with a new quote from GetQuote.
       REASON_QUOTE_EXPIRED = 40;
-      // The pinned quote id is unknown. A retry with the same quote id fails again.
+      // The pinned quote id is unknown, or its Payout Provider is not reachable through the CCP.
+      // A retry with the same quote id fails again.
       REASON_QUOTE_ID_UNKNOWN = 50;
       // The settlement_amount is too small to pay out anything after the quote's fix.
       // Retry with a larger settlement_amount.
       REASON_AMOUNT_TOO_SMALL = 60;
+      // The CCP's limit at the Payout Provider does not cover the amount, and prefunding does not change
+      // that. Retry later or with a smaller amount.
+      REASON_CCP_LIMIT_EXCEEDED = 70;
     }
   }
 }
@@ -423,8 +438,8 @@ message CompleteManualAmlCheckResponse {
     // Pay-out amount in the pay-out currency after the approval: the amount to pay out to the recipient.
     tzero.v1.common.Decimal pay_out_amount = 10 [(buf.validate.field).required = true];
 
-    // Settlement amount of the payment in USD after the approval: the amount that the Payout Requester owes
-    // the Payout Provider for this pay-out.
+    // Settlement amount of the payment in USD after the approval: the amount that the Payout Provider is
+    // owed for this pay-out.
     tzero.v1.common.Decimal settlement_amount = 20 [(buf.validate.field).required = true];
 
     // Unique identifier of the updated pay-out quote.
@@ -437,9 +452,32 @@ message CompleteManualAmlCheckResponse {
     PayoutRate payout_rate = 60 [(buf.validate.field).required = true];
   }
 
-  // Rejected means that the updated quotes were rejected by the Payout Requester, and the Payout Provider should not proceed
-  // with the payout.
-  message Rejected {}
+  // Rejected means that the payment failed, and the Payout Provider must not pay out. `reason` tells why.
+  message Rejected {
+    Reason reason = 10;
+
+    // Additive-only. Consumers must treat unknown values as UNSPECIFIED.
+    enum Reason {
+      REASON_UNSPECIFIED = 0;
+      // The Payout Provider rejected the payment in its CompleteManualAmlCheck decision.
+      REASON_AML_RISK_CHECK_FAILED = 10;
+      // The Payout Provider approved, but has no live quote that fits the payment's currency, payment method
+      // and amount. Keep quotes published while payments are under review.
+      REASON_NO_QUOTE_AFTER_AML_APPROVAL = 20;
+      // At the Payout Provider's current quote the amounts are worse for the Payout Requester, and the Payout
+      // Requester rejected them.
+      REASON_QUOTE_REJECTED_AFTER_AML_APPROVAL = 30;
+      // At the Payout Provider's current quote the amounts are worse for the Payout Requester, and the Payout
+      // Requester did not confirm them: it answered with an error, did not answer in time, or could not be reached.
+      REASON_QUOTE_NOT_CONFIRMED_AFTER_AML_APPROVAL = 40;
+      // At the Payout Provider's current quote the settlement amount no longer fits the Payout Requester's
+      // credit line: with the Payout Provider, or with the CCP for a payment through a CCP.
+      REASON_CREDIT_LIMIT_EXCEEDED_AFTER_AML_APPROVAL = 50;
+      // At the Payout Provider's current quote the settlement amount no longer fits the credit line that the
+      // Payout Provider gives the CCP of a payment through a CCP.
+      REASON_CCP_LIMIT_EXCEEDED_AFTER_AML_APPROVAL = 60;
+    }
+  }
 }
 
 
@@ -465,6 +503,22 @@ enum QuoteType {
   QUOTE_TYPE_REALTIME = 1;
 }
 
+/**
+ * Why no quote serves a request that fails with REASON_QUOTE_NOT_FOUND.
+ */
+enum QuoteNotFoundCause {
+  // No cause is named: no quote is available to the Payout Requester for the currency and payment method,
+  // or no named cause holds for every such quote.
+  QUOTE_NOT_FOUND_CAUSE_UNSPECIFIED = 0;
+  // An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout
+  // Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. The value is one
+  // in attributes or one agreed for the Payout Requester. Check attributes; when they are correct, contact t-0.
+  QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED = 10;
+  // The amount is above the maximum of every quote available to the Payout Requester for the currency and
+  // payment method. Retry with a smaller amount.
+  QUOTE_NOT_FOUND_CAUSE_AMOUNT_TOO_LARGE = 20;
+}
+
 message FinalizePayoutRequest {
   uint64 payment_id = 10 [(buf.validate.field).uint64.gt = 0]; // payment id assigned by the network, this is the same payment id that was provided in the PayoutRequest
 
@@ -477,6 +531,7 @@ message FinalizePayoutRequest {
   message Success {
     /**
     * Payment receipt might contain metadata about payment recognizable by the Payout Requester.
+    * Required, with the rail's reference set, when the PayoutRequest carries ccp_id; otherwise InvalidArgument.
     */
     optional tzero.v1.common.PaymentReceipt receipt = 30;
   }

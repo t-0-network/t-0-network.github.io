@@ -365,11 +365,8 @@ message PaymentIntentPayInDetails {
  */
 message CreatePaymentIntentRequest {
   /**
-   * Provider-supplied unique identifier for this payment intent.
-   * Used for idempotency - subsequent requests with the same external_reference
-   * return the first response; another currency or amount fails with ALREADY_EXISTS,
-   * and so does a travel_rule_data.beneficiary_provider_legal_entity_id other than the
-   * legal entity the intent was created for. Should be unique per Collection Requester.
+   * Provider-supplied unique identifier for this payment intent, unique per Collection Requester.
+   * A repeat with the same external_reference returns the first response.
    */
   string external_reference = 10 [(buf.validate.field).string = {
     min_len: 1
@@ -412,6 +409,12 @@ message CreatePaymentIntentRequest {
   repeated uint32 pay_in_provider_ids = 50 [(buf.validate.field).repeated.max_items = 100];
 
   /**
+   * Legal entity of the Collection Requester (the beneficiary provider).
+   * Required only when the provider has more than one.
+   */
+  optional uint32 legal_entity_id = 60 [(buf.validate.field).uint32.gt = 0];
+
+  /**
    * Travel rule data containing originator information.
    */
   message TravelRuleData {
@@ -421,10 +424,8 @@ message CreatePaymentIntentRequest {
      */
     repeated ivms101.Person beneficiary = 10 [(buf.validate.field).repeated.min_items = 1];
 
-    /**
-     * Legal entity of the Collection Requester. Required only when the provider has more than one.
-     */
-    optional uint32 beneficiary_provider_legal_entity_id = 30 [(buf.validate.field).uint32.gt = 0];
+    reserved 30; // was: optional uint32 beneficiary_provider_legal_entity_id
+    reserved "beneficiary_provider_legal_entity_id";
 
     /**
      * Optional travel rule data of the payer
@@ -537,11 +538,10 @@ message ConfirmFundsReceivedRequest {
   }];
 
   /**
-   * Legal entity ID of the Collection Provider that received the funds.
-   * Required when the provider has multiple registered legal entities.
-   * If the provider has a single entity, this field may be omitted.
+   * Legal entity of the Collection Provider (the originator provider).
+   * Required only when the provider has more than one.
    */
-  optional uint32 originator_provider_legal_entity_id = 50 [(buf.validate.field).uint32.gt = 0];
+  optional uint32 legal_entity_id = 50 [(buf.validate.field).uint32.gt = 0];
 }
 
 message ConfirmFundsReceivedResponse {

@@ -4,6 +4,7 @@ package tzero.v1.payment;
 
 import "tzero/v1/common/payment_attribute.proto";
 import "tzero/v1/common/payment_method.proto";
+import "tzero/v1/common/payment_purpose.proto";
 import "tzero/v1/common/payment_receipt.proto";
 import "tzero/v1/common/common.proto";
 import "tzero/v1/common/timeout.proto";
@@ -37,7 +38,8 @@ service ProviderService {
   };
 
   /**
-   * Delivers updated credit limit and credit usage.
+   * Delivers both credit lines with each counterpart, one in each direction, after a change of a line's limit, credit usage or reserve.
+   * Both providers of the pair receive the same figures, so a creditor sees how much of its line the borrower has used and how much is left.
    */
   rpc UpdateLimit(UpdateLimitRequest) returns (UpdateLimitResponse) {
     option idempotency_level = IDEMPOTENT;
@@ -254,6 +256,10 @@ message PayoutRequest {
   // the default itself, which the payment did not declare.
   PayoutRate payout_rate = 100 [(buf.validate.field).required = true];
 
+  // Central Counterparty (CCP) this payment runs through: the settlement amount is then owed by the CCP,
+  // not by the Payout Requester. Absent for a direct payment.
+  optional uint32 ccp_id = 110 [(buf.validate.field).uint32.gt = 0];
+
   TravelRuleData travel_rule_data = 200 [(buf.validate.field).required = true];
 
   message TravelRuleData {
@@ -275,9 +281,9 @@ message PayoutRequest {
     optional ivms101.Person originator_provider = 30;
 
     /**
-     * Why the payment is made and how the beneficiary is related to the originator, from the Payout Requester.
+     * Why the payment is made, and the facts that support it, from the Payout Requester.
      */
-    optional PaymentPurpose payment_purpose = 40;
+    optional tzero.v1.common.PaymentPurpose payment_purpose = 40;
   }
 }
 
@@ -319,123 +325,12 @@ message PayoutRate {
   }
 }
 
-/**
- * Why the payment is made, and how the beneficiary is related to the originator.
- */
-message PaymentPurpose {
-  /** Why the payment is made. */
-  optional Purpose code = 10 [(buf.validate.field).enum = {not_in: [0]}];
-
-  /** How the beneficiary is related to the originator. */
-  optional BeneficiaryRelationship relationship = 20 [(buf.validate.field).enum = {not_in: [0]}];
-
-  // Why a payment is made. Pick the narrowest value that fits. The ISO 20022 purpose code named on a value is the
-  // closest code and can be broader than the value. A value never changes its meaning; a new meaning gets a new value.
-  enum Purpose {
-    PURPOSE_UNSPECIFIED = 0;
-    // The beneficiary account belongs to the originator.
-    PURPOSE_OWN_ACCOUNT = 10;
-    // A transfer from a company to the account of a person associated with it, such as its legal
-    // representative, director or shareholder, that pays for no goods or services.
-    PURPOSE_ASSOCIATED_INDIVIDUAL_ACCOUNT = 20;
-    // A transfer to a company of the originator's group that pays for no goods or services.
-    // ISO 20022 purpose code: INTC.
-    PURPOSE_INTRAGROUP_TRANSFER = 30;
-    // Support for a member of the originator's family.
-    PURPOSE_FAMILY_SUPPORT = 40;
-    // Payment for goods. ISO 20022 purpose code: GDDS.
-    PURPOSE_GOODS = 50;
-    // Payment for technical services, such as software development or IT services. ISO 20022 purpose code: SCVE.
-    PURPOSE_TECHNICAL_SERVICES = 60;
-    // Payment for cloud services, such as hosting, storage or online software. ISO 20022 purpose code: SCVE.
-    PURPOSE_CLOUD_SERVICES = 70;
-    // Payment for advertising services. ISO 20022 purpose code: SCVE.
-    PURPOSE_ADVERTISING = 80;
-    // Payment for logistics, warehousing or freight transport. ISO 20022 purpose code: SCVE.
-    PURPOSE_LOGISTICS = 90;
-    // Payment for hotel accommodation. ISO 20022 purpose code: TRVL.
-    PURPOSE_HOTEL = 100;
-    // Payment for air tickets. ISO 20022 purpose code: AIRB.
-    PURPOSE_AIRFARE = 110;
-    // Payment for travel other than hotel stays and air tickets, such as rail or ferry tickets.
-    // ISO 20022 purpose code: TRVL.
-    PURPOSE_TRAVEL = 120;
-    // Payment for legal services. ISO 20022 purpose code: SCVE.
-    PURPOSE_LEGAL_SERVICES = 130;
-    // Payment for consulting or advisory services. ISO 20022 purpose code: ADCS.
-    PURPOSE_CONSULTING = 140;
-    // Payment for accounting services. ISO 20022 purpose code: SCVE.
-    PURPOSE_ACCOUNTING_SERVICES = 150;
-    // Payment for tax services, such as tax filing. ISO 20022 purpose code: SCVE.
-    PURPOSE_TAX_SERVICES = 160;
-    // Payment of a tax. ISO 20022 purpose code: TAXS.
-    PURPOSE_TAX_PAYMENT = 170;
-    // Payment of an insurance premium. ISO 20022 purpose code: INSU.
-    PURPOSE_INSURANCE = 180;
-    // Pay to an employee, such as a salary or wages. ISO 20022 purpose code: SALA.
-    PURPOSE_SALARY = 190;
-    // Pay for work by a person who is not an employee, such as a contractor. ISO 20022 purpose code: SCVE.
-    PURPOSE_LABOR_REMUNERATION = 200;
-    // Payment of a commission. ISO 20022 purpose code: COMM.
-    PURPOSE_COMMISSION = 210;
-    // Payment for running an online store for the originator. ISO 20022 purpose code: SCVE.
-    PURPOSE_STORE_OPERATIONS = 220;
-    // Operating costs of a business that no narrower purpose covers. ISO 20022 purpose code: BEXP.
-    PURPOSE_BUSINESS_OPERATIONS = 230;
-    // Payment of rent. ISO 20022 purpose code: RENT.
-    PURPOSE_RENT = 240;
-    // Payment for utilities, such as electricity, water or telecommunications.
-    PURPOSE_UTILITIES = 250;
-    // Payment for studying abroad, such as tuition. ISO 20022 purpose code: STDY.
-    PURPOSE_STUDY_ABROAD = 260;
-    // Payment for medical treatment. ISO 20022 purpose code: MDCS.
-    PURPOSE_MEDICAL = 270;
-    // Payment for buying property.
-    PURPOSE_PROPERTY_PURCHASE = 280;
-    // Payment into an investment or wealth management product. ISO 20022 purpose code: INVS.
-    PURPOSE_INVESTMENT = 290;
-    // Payment of a sponsorship. ISO 20022 purpose code: ADCS.
-    PURPOSE_SPONSORSHIP = 300;
-    // A purpose that no other value covers. ISO 20022 purpose code: OTHR.
-    PURPOSE_OTHER = 310;
-  }
-
-  // How the beneficiary is related to the originator. A value never changes its meaning; a new meaning gets a new
-  // value.
-  enum BeneficiaryRelationship {
-    BENEFICIARY_RELATIONSHIP_UNSPECIFIED = 0;
-    // The originator and the beneficiary are the same person or company.
-    BENEFICIARY_RELATIONSHIP_SELF = 10;
-    // The beneficiary is the originator's spouse.
-    BENEFICIARY_RELATIONSHIP_SPOUSE = 20;
-    // The beneficiary is the originator's child.
-    BENEFICIARY_RELATIONSHIP_CHILD = 30;
-    // The beneficiary is the originator's parent.
-    BENEFICIARY_RELATIONSHIP_PARENT = 40;
-    // The beneficiary is the originator's brother or sister.
-    BENEFICIARY_RELATIONSHIP_SIBLING = 50;
-    // The beneficiary is a company of the originator's group.
-    BENEFICIARY_RELATIONSHIP_AFFILIATED_COMPANY = 60;
-    // The beneficiary is a person who is a director, legal representative or shareholder of the originator
-    // company, or a company in which the originator, a person, is one of those.
-    BENEFICIARY_RELATIONSHIP_DIRECTOR_OR_SHAREHOLDER = 70;
-    // The beneficiary is the originator's employee.
-    BENEFICIARY_RELATIONSHIP_EMPLOYEE = 80;
-    // The beneficiary sells goods or services to the originator or acts for it, such as a supplier, a service
-    // provider or an agent.
-    BENEFICIARY_RELATIONSHIP_BUSINESS_COUNTERPARTY = 90;
-    // A relationship that no other value covers.
-    BENEFICIARY_RELATIONSHIP_OTHER = 100;
-  }
-}
-
 message PayoutResponse {
   /**
-   * Legal entity ID of the payout provider handling this transaction.
-   * Required when the provider has multiple registered legal entities.
-   * If the provider has a single entity, this field may be omitted.
+   * Legal entity of the Payout Provider (the beneficiary provider).
+   * Required only when the provider has more than one.
    */
-  optional uint32 beneficiary_provider_legal_entity_id = 10 [(buf.validate.field).uint32.gt = 0];
+  optional uint32 legal_entity_id = 10 [(buf.validate.field).uint32.gt = 0];
 
   oneof result {
     option (buf.validate.oneof).required = true;
@@ -566,9 +461,10 @@ message UpdatePaymentRequest {
       REASON_NO_QUOTE_AFTER_AML_APPROVAL = 1; // AML review completed, but the Payout Provider no longer has a valid quote available.
       REASON_QUOTE_REJECTED_AFTER_AML_APPROVAL = 2; // AML review completed and a new quote was required, but the Payout Requester rejected the updated quote (e.g. due to rate change after AML delay).
       REASON_AML_RISK_CHECK_FAILED = 3; // Payment was rejected by the Payout Provider because the AML / risk checks failed.
-      REASON_CREDIT_LIMIT_EXCEEDED_AFTER_AML_APPROVAL = 4; // AML review completed and a new quote was found, but the updated settlement amount exceeds the credit limit between the Payout Requester and the Payout Provider.
+      REASON_CREDIT_LIMIT_EXCEEDED_AFTER_AML_APPROVAL = 4; // AML review completed and a new quote was found, but the updated settlement amount exceeds the Payout Requester's credit limit with the Payout Provider, or with the CCP of the payment.
       REASON_REJECTED_BY_BENEFICIARY = 5; // The Payout Provider rejected the initial PayOut request (no AML check involved).
       REASON_FINALIZE_FAILURE = 6; // The Payout Provider accepted initially, then reported failure via FinalizePayout (e.g. payment rails rejected).
+      REASON_CCP_LIMIT_EXCEEDED_AFTER_AML_APPROVAL = 10; // AML review completed and a new quote was found, but the updated settlement amount exceeds the CCP's limit at the Payout Provider.
     }
   }
 
@@ -595,40 +491,96 @@ message UpdatePaymentResponse {}
 /* All the amounts are in USD */
 message UpdateLimitRequest {
   /**
-   * can contain one or more Limit messages, each representing a credit limit for a specific counterparty provider.
+   * One Limit per counterpart.
    */
   repeated Limit limits = 10 [(buf.validate.field).repeated.min_items = 1];
 
+  /**
+   * Both credit lines between the receiving provider and one counterpart.
+   * Updates can arrive out of order: store each line separately and apply it only when its `version` is higher than the stored one.
+   */
   message Limit {
     /**
-       * Version of the limit with this counterpart. It can go down.
-       */
-    int64 version = 10 [(buf.validate.field).int64.gte = 0];
+     * Deprecated: same as `credit_from.version`.
+     */
+    int64 version = 10 [
+      (buf.validate.field).int64.gte = 0,
+      deprecated = true
+    ];
     /**
-     * the Id of the counterparty provider, e.g. the provider that is providing the credit limit.
-     * Usually the Payout Provider, which extends the credit line to the Payout Requester.
+     * Id of the counterpart, the other provider of both credit lines in this Limit.
      */
     int32 counterpart_id = 15 [(buf.validate.field).int32.gt = 0];
     /**
-     * payout_limit = credit_limit - credit_usage - reserve, negative value means credit limit is exceeded,
-     * e.g. if counterparty decreased credit limit. no validation: any sign is valid.
+     * Deprecated: same as `credit_from.credit_left`. no validation: any sign is valid.
      */
-    tzero.v1.common.Decimal payout_limit = 20 [(buf.validate.field).required = true];
+    tzero.v1.common.Decimal payout_limit = 20 [
+      (buf.validate.field).required = true,
+      deprecated = true
+    ];
     /**
-     * This is the credit limit that the counterparty is willing to extend to the provider.
+     * Deprecated: same as `credit_from.credit_limit`. no validation: any sign is valid.
      */
-    tzero.v1.common.Decimal credit_limit = 30 [(buf.validate.field).required = true];
+    tzero.v1.common.Decimal credit_limit = 30 [
+      (buf.validate.field).required = true,
+      deprecated = true
+    ];
     /**
-     * This is the credit usage that the provider has used so far. It is the sum of all payouts made by the provider
-     * minus the settlement net (settlement balance). It could be negative if the provider has received more
-     * in settlements than made payouts.
+     * Deprecated: same as `credit_from.credit_usage`. no validation: negative after pre-funding.
      */
-    tzero.v1.common.Decimal credit_usage = 40 [(buf.validate.field).required = true];
+    tzero.v1.common.Decimal credit_usage = 40 [
+      (buf.validate.field).required = true,
+      deprecated = true
+    ];
+    /**
+     * Deprecated: same as `credit_from.reserve`. no validation: any sign is valid.
+     */
+    tzero.v1.common.Decimal reserve = 50 [
+      (buf.validate.field).required = true,
+      deprecated = true
+    ];
+    /**
+     * Credit line from the counterpart: the counterpart is the creditor, the receiving provider is the borrower.
+     * The network sets it in every Limit.
+     */
+    CreditLine credit_from = 60;
+    /**
+     * Credit line to the counterpart: the receiving provider is the creditor, the counterpart is the borrower.
+     * The network sets it in every Limit. In the Limit with `counterpart_id` 1, the network itself, it shows no usage and no reserve: only `credit_from` carries the receiving provider's fee debt.
+     */
+    CreditLine credit_to = 70;
 
     /**
-     * This indicates how much is reserved for the pending payments (not yet finalized)
+     * One credit line, from a creditor to a borrower. The figures are the same in the Limit that each of the two providers receives.
      */
-    tzero.v1.common.Decimal reserve = 50 [(buf.validate.field).required = true];
+    message CreditLine {
+      /**
+       * Version of this line. It grows with every change of the line. It goes down only when t-0 deletes the line and sets it again.
+       */
+      int64 version = 10 [(buf.validate.field).int64.gte = 0];
+      /**
+       * Maximum debt the creditor allows the borrower. 0 when there is no line.
+       * no validation: any sign is valid.
+       */
+      tzero.v1.common.Decimal credit_limit = 20 [(buf.validate.field).required = true];
+      /**
+       * Net debt of the borrower to the creditor, from the payouts and settlements between the two providers.
+       * The two lines of a pair carry the same debt with opposite signs, so `credit_from.credit_usage` = -`credit_to.credit_usage`: do not add them up.
+       * The Limit with `counterpart_id` 1 is the exception, see `credit_to`.
+       * no validation: negative when the creditor owes the borrower, for example after pre-funding.
+       */
+      tzero.v1.common.Decimal credit_usage = 30 [(buf.validate.field).required = true];
+      /**
+       * Amount held by the borrower's payments that are not final yet. The other line of the pair does not mirror it.
+       * no validation: any sign is valid.
+       */
+      tzero.v1.common.Decimal reserve = 40 [(buf.validate.field).required = true];
+      /**
+       * Credit the borrower can still use: credit_left = credit_limit - credit_usage - reserve.
+       * Negative means the borrower is over the limit, for example after the creditor lowered it. no validation: any sign is valid.
+       */
+      tzero.v1.common.Decimal credit_left = 50 [(buf.validate.field).required = true];
+    }
   }
 }
 
