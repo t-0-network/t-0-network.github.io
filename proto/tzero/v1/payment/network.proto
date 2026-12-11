@@ -52,6 +52,15 @@ service NetworkService {
   };
 
   /**
+   * Reports that the pay-out was sent to the payment rail, with the rail's receipt when there is one. The call is
+   * not final: the pay-out can still fail, so report its result with FinalizePayout.
+   */
+  rpc ReportPayoutSent(ReportPayoutSentRequest) returns (ReportPayoutSentResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (tzero.v1.common.timeout) = {seconds: 30};
+  };
+
+  /**
    * Reports the final result of a payout: success with an optional receipt, or failure with a reason.
    */
   rpc FinalizePayout(FinalizePayoutRequest) returns (FinalizePayoutResponse){
@@ -519,6 +528,20 @@ enum QuoteNotFoundCause {
   QUOTE_NOT_FOUND_CAUSE_AMOUNT_TOO_LARGE = 20;
 }
 
+message ReportPayoutSentRequest {
+  uint64 payment_id = 10 [(buf.validate.field).uint64.gt = 0]; // payment id assigned by the network, this is the same payment id that was provided in the PayoutRequest
+
+  /**
+  * Receipt by which the Payout Requester tracks the pay-out, for example with the SWIFT UETR. When the rail's
+  * reference is known only later, repeat the call with it.
+  */
+  optional tzero.v1.common.PaymentReceipt receipt = 20;
+}
+
+message ReportPayoutSentResponse {
+
+}
+
 message FinalizePayoutRequest {
   uint64 payment_id = 10 [(buf.validate.field).uint64.gt = 0]; // payment id assigned by the network, this is the same payment id that was provided in the PayoutRequest
 
@@ -530,8 +553,8 @@ message FinalizePayoutRequest {
 
   message Success {
     /**
-    * Payment receipt might contain metadata about payment recognizable by the Payout Requester.
-    * Required, with the rail's reference set, when the PayoutRequest carries ccp_id; otherwise InvalidArgument.
+    * Payment receipt might contain metadata about payment recognizable by the Payout Requester; it replaces the
+    * receipt of ReportPayoutSent, which stays when this one is absent or has no rail's reference.
     */
     optional tzero.v1.common.PaymentReceipt receipt = 30;
   }
