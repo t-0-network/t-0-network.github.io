@@ -439,7 +439,7 @@ One credit line, from a creditor to a borrower. The figures are the same in the 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| version | [int64](../scalar/#int64) |  | Version of this line. It grows with every change of the line. It goes down only when t-0 deletes the line and sets it again. |
+| version | [int64](../scalar/#int64) |  | Version of this line. It grows with every change of the line. |
 | credit_limit | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Maximum debt the creditor allows the borrower. 0 when there is no line. no validation: any sign is valid. |
 | credit_usage | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Net debt of the borrower to the creditor, from the payouts and settlements between the two providers. The two lines of a pair carry the same debt with opposite signs, so `credit_from.credit_usage` = -`credit_to.credit_usage`: do not add them up. The Limit with `counterpart_id` 1 is the exception, see `credit_to`. no validation: negative when the creditor owes the borrower, for example after pre-funding. |
 | reserve | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Amount held by the borrower's payments that are not final yet. The other line of the pair does not mirror it. no validation: any sign is valid. |
@@ -478,6 +478,7 @@ This message has no fields defined.
 | failed | [UpdatePaymentRequest.Failed](#tzero-v1-payment-UpdatePaymentRequest-Failed) |  | Payment failed and would not be retried. |
 | confirmed | [UpdatePaymentRequest.Confirmed](#tzero-v1-payment-UpdatePaymentRequest-Confirmed) |  | Confirmed response - final state meaning the payout was executed successfully and the payment is now complete. This happens when the payout is successfully processed by the payout provider, and the payment was made to the recipient. |
 | manual_aml_check | [UpdatePaymentRequest.ManualAmlCheck](#tzero-v1-payment-UpdatePaymentRequest-ManualAmlCheck) |  | In case of manual AML check, the Payout Provider needs to perform additional checks and then call CompleteManualAmlCheck rpc with the result of the check. |
+| sent | [UpdatePaymentRequest.Sent](#tzero-v1-payment-UpdatePaymentRequest-Sent) |  | Sent response - means the Payout Provider sent the pay-out to the payment rail; Confirmed or Failed follows. |
 
 
 
@@ -562,6 +563,22 @@ This message has no fields defined.
 
 
 This message has no fields defined.
+
+
+
+
+
+
+<a name="tzero-v1-payment-UpdatePaymentRequest-Sent"></a>
+
+### UpdatePaymentRequest.Sent
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Receipt to track the pay-out by, for example with the SWIFT UETR. Absent when the Payout Provider gave none; when it gives one later, a second Sent carries it. The receipt in Confirmed is the final one and can differ. |
+
 
 
 
