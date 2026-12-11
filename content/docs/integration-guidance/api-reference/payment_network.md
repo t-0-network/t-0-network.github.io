@@ -20,6 +20,7 @@ Publishes quotes and creates pay-out payments. Every method is safe to retry.
 | GetQuote | [GetQuoteRequest](#tzero-v1-payment-GetQuoteRequest) | [GetQuoteResponse](#tzero-v1-payment-GetQuoteResponse) | Returns the best pay-out quote for an amount. A quote whose credit line cannot cover the amount is not picked. |
 | CreatePayment | [CreatePaymentRequest](#tzero-v1-payment-CreatePaymentRequest) | [CreatePaymentResponse](#tzero-v1-payment-CreatePaymentResponse) | Creates a pay-out payment. With quote_id, the payment uses that quote from GetQuote; without it, the best quote is picked, as GetQuote does. |
 | ConfirmPayout | [ConfirmPayoutRequest](#tzero-v1-payment-ConfirmPayoutRequest) | [ConfirmPayoutResponse](#tzero-v1-payment-ConfirmPayoutResponse) | Reports that a payout is complete. Deprecated: use FinalizePayout. |
+| ReportPayoutSent | [ReportPayoutSentRequest](#tzero-v1-payment-ReportPayoutSentRequest) | [ReportPayoutSentResponse](#tzero-v1-payment-ReportPayoutSentResponse) | Reports that the pay-out was sent to the payment rail, with the rail's receipt when there is one. The call is not final: the pay-out can still fail, so report its result with FinalizePayout. |
 | FinalizePayout | [FinalizePayoutRequest](#tzero-v1-payment-FinalizePayoutRequest) | [FinalizePayoutResponse](#tzero-v1-payment-FinalizePayoutResponse) | Reports the final result of a payout: success with an optional receipt, or failure with a reason. |
 | CompleteManualAmlCheck | [CompleteManualAmlCheckRequest](#tzero-v1-payment-CompleteManualAmlCheckRequest) | [CompleteManualAmlCheckResponse](#tzero-v1-payment-CompleteManualAmlCheckResponse) | Reports the result of a manual AML check on a payment. Pay out only after an `Approved` response, at the amounts it carries: an approval can still get `Rejected`. |
 
@@ -317,7 +318,7 @@ Deprecated: no longer used.
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Payment receipt might contain metadata about payment recognizable by the Payout Requester. Required, with the rail's reference set, when the PayoutRequest carries ccp_id; otherwise InvalidArgument. |
+| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Payment receipt might contain metadata about payment recognizable by the Payout Requester; it replaces the receipt of ReportPayoutSent, which stays when this one is absent or has no rail's reference. |
 
 
 
@@ -506,6 +507,36 @@ agreed for it, is correct; the Payout Provider checks it against the payment dat
 | quote_id | [int64](../scalar/#int64) |  | unique identifier of the quote within the specified provider |
 | provider_id | [int32](../scalar/#int32) |  | provider id of the quote |
 
+
+
+
+
+
+
+<a name="tzero-v1-payment-ReportPayoutSentRequest"></a>
+
+### ReportPayoutSentRequest
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| payment_id | [uint64](../scalar/#uint64) |  | payment id assigned by the network, this is the same payment id that was provided in the PayoutRequest |
+| receipt | [tzero.v1.common.PaymentReceipt](../common_payment_receipt/#tzero-v1-common-PaymentReceipt) | optional | Receipt by which the Payout Requester tracks the pay-out, for example with the SWIFT UETR. When the rail's reference is known only later, repeat the call with it. |
+
+
+
+
+
+
+
+<a name="tzero-v1-payment-ReportPayoutSentResponse"></a>
+
+### ReportPayoutSentResponse
+
+
+
+This message has no fields defined.
 
 
 
