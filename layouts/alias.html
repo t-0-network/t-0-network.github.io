@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+{{- /* Replaces Hugo's own alias page, which drops the #anchor of the old URL. */ -}}
+<html lang="{{ site.Language.Locale }}">
+  <head>
+    <meta charset="utf-8">
+    <title>{{ .Permalink }}</title>
+    <link rel="canonical" href="{{ .Permalink }}">
+    <script>location.replace({{ .Permalink }} + location.search + location.hash)</script>
+    <noscript><meta http-equiv="refresh" content="0; url={{ .Permalink }}"></noscript>
+  </head>
+</html>

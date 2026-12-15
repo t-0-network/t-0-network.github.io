@@ -9,7 +9,7 @@ draft: false
 toc: true
 ---
 
-##  Requests And Response Types
+## Types
 
 <a name="tzero-v1-common-PaymentReceipt"></a>
 
@@ -23,36 +23,6 @@ toc: true
 | pix | [PaymentReceipt.Pix](#tzero-v1-common-PaymentReceipt-Pix) | **One of `details`.**  |
 | fps | [PaymentReceipt.Fps](#tzero-v1-common-PaymentReceipt-Fps) | **One of `details`.**  |
 | nip | [PaymentReceipt.Nip](#tzero-v1-common-PaymentReceipt-Nip) | **One of `details`.**  |
-
-
-<a name="tzero-v1-common-PaymentReceipt-Fps"></a>
-
-### PaymentReceipt.Fps
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| transaction_reference_id | optional [string](../scalar/#string) |  |
-
-
-<a name="tzero-v1-common-PaymentReceipt-Nip"></a>
-
-### PaymentReceipt.Nip
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| session_id | [string](../scalar/#string) |  |
-
-
-<a name="tzero-v1-common-PaymentReceipt-Pix"></a>
-
-### PaymentReceipt.Pix
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| e2e_id | optional [string](../scalar/#string) |  |
 
 
 <a name="tzero-v1-common-PaymentReceipt-Sepa"></a>
@@ -73,3 +43,33 @@ toc: true
 | Field | Type | Description |
 | ----- | ---- | ----------- |
 | uetr | optional [string](../scalar/#string) | SWIFT end-to-end transaction reference (UETR), a UUID. |
+
+
+<a name="tzero-v1-common-PaymentReceipt-Pix"></a>
+
+### PaymentReceipt.Pix
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| e2e_id | optional [string](../scalar/#string) |  |
+
+
+<a name="tzero-v1-common-PaymentReceipt-Fps"></a>
+
+### PaymentReceipt.Fps
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| transaction_reference_id | optional [string](../scalar/#string) |  |
+
+
+<a name="tzero-v1-common-PaymentReceipt-Nip"></a>
+
+### PaymentReceipt.Nip
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| session_id | [string](../scalar/#string) |  |

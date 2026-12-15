@@ -63,9 +63,9 @@ Request for payment details.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| beneficiary | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | The natural or legal person or legal arrangement who is identified by the Collection Requester as the receiver of the requested payment. |
-| beneficiary_provider | [ivms101.LegalPerson](../ivms_ivms101/#ivms101-LegalPerson) | Collection Requester travel rule data. |
-| payer | optional [ivms101.Person](../ivms_ivms101/#ivms101-Person) | Optional travel rule data of the payer |
+| beneficiary | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | The natural or legal person or legal arrangement who is identified by the Collection Requester as the receiver of the requested payment. |
+| beneficiary_provider | [ivms101.LegalPerson](../travel-rule/person/#ivms101-LegalPerson) | Collection Requester travel rule data. |
+| payer | optional [ivms101.Person](../travel-rule/person/#ivms101-Person) | Optional travel rule data of the payer |
 
 
 </div>

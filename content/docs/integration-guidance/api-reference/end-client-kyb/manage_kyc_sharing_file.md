@@ -35,7 +35,7 @@ returns the originally stored file; without it, each call stores a new file.
 
 <a name="tzero-v1-manage-kyc_sharing-UploadFileRequest"></a><a name="tzero-v1-manage-kyc_sharing-KycFileService-UploadFile--tzero-v1-manage-kyc_sharing-UploadFileRequest"></a>
 
-#### stream UploadFileRequest
+#### stream UploadFileRequest {#uploadfilerequest}
 
 
 | Field | Type | Description |
@@ -117,7 +117,7 @@ Idempotency: `NO_SIDE_EFFECTS`
 
 <a name="tzero-v1-manage-kyc_sharing-DownloadFileResponse"></a><a name="tzero-v1-manage-kyc_sharing-KycFileService-DownloadFile--tzero-v1-manage-kyc_sharing-DownloadFileResponse"></a>
 
-#### stream DownloadFileResponse
+#### stream DownloadFileResponse {#downloadfileresponse}
 
 
 | Field | Type | Description |

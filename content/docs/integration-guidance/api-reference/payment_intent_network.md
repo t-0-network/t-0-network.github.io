@@ -285,8 +285,8 @@ Travel rule data containing originator information.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| beneficiary | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | The natural or legal person or legal arrangement who is identified as the receiver of the requested payment. |
-| payer | optional [ivms101.Person](../ivms_ivms101/#ivms101-Person) | Optional travel rule data of the payer |
+| beneficiary | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | The natural or legal person or legal arrangement who is identified as the receiver of the requested payment. |
+| payer | optional [ivms101.Person](../travel-rule/person/#ivms101-Person) | Optional travel rule data of the payer |
 
 
 </div>

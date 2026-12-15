@@ -9,7 +9,7 @@ draft: false
 toc: true
 ---
 
-##  Requests And Response Types
+## Types
 
 <a name="tzero-v1-common-PaymentDetails"></a>
 
@@ -54,6 +54,47 @@ toc: true
 | sptr | [PaymentDetails.Sptr](#tzero-v1-common-PaymentDetails-Sptr) | **One of `details`.** SPTR - real-time gross settlement system Angola |
 
 
+<a name="tzero-v1-common-PaymentDetails-Sepa"></a>
+
+### PaymentDetails.Sepa
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| iban | [string](../scalar/#string) |  |
+| beneficiary_name | [string](../scalar/#string) |  |
+| payment_reference | [string](../scalar/#string) |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-Swift"></a>
+
+### PaymentDetails.Swift
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| swift_code | [string](../scalar/#string) | Beneficiary's bank SWIFT/BIC code (8 or 11 characters). The party prefix is alphanumeric. |
+| account_number | [string](../scalar/#string) | Beneficiary's account number (format varies by country) Could be IBAN, account number, or other format |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
+| beneficiary_address | [string](../scalar/#string) | Beneficiary's address |
+| payment_reference | [string](../scalar/#string) |  |
+| bank_name | [string](../scalar/#string) | Beneficiary's bank name |
+| bank_country | [string](../scalar/#string) | Beneficiary's bank country (ISO 3166-1 alpha-2) |
+| intermediary_bank | [PaymentDetails.Swift.IntermediaryBank](#tzero-v1-common-PaymentDetails-Swift-IntermediaryBank) |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-Swift-IntermediaryBank"></a>
+
+### PaymentDetails.Swift.IntermediaryBank
+Intermediary bank details (optional)
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| swift_code | [string](../scalar/#string) |  |
+| bank_name | [string](../scalar/#string) |  |
+| account_number | [string](../scalar/#string) |  |
+
+
 <a name="tzero-v1-common-PaymentDetails-Ach"></a>
 
 ### PaymentDetails.Ach
@@ -68,124 +109,16 @@ toc: true
 | payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
 
 
-<a name="tzero-v1-common-PaymentDetails-AfricanMobileMoney"></a>
+<a name="tzero-v1-common-PaymentDetails-Ach-AchAccountType"></a>
 
-### PaymentDetails.AfricanMobileMoney
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| network | [PaymentDetails.AfricanMobileMoney.Network](#tzero-v1-common-PaymentDetails-AfricanMobileMoney-Network) | The phone network |
-| beneficiary_phone | [string](../scalar/#string) | Phone number in international format without + sign Required: Yes |
-| account_reference | [string](../scalar/#string) | Account reference (max 12 chars, alphanumeric) Required: Yes |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary name |
+### PaymentDetails.Ach.AchAccountType
 
 
-<a name="tzero-v1-common-PaymentDetails-ArgentinianBankTransfer"></a>
-
-### PaymentDetails.ArgentinianBankTransfer
-Argentinian domestic bank transfer via CBU or CVU.
-CUIT/CUIL of the beneficiary is carried in Travel Rule Data, not here.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| account_number | [string](../scalar/#string) | CBU (traditional bank account) or CVU (virtual account, starts with "000"), exactly 22 digits. |
-
-
-<a name="tzero-v1-common-PaymentDetails-ChileanBankTransfer"></a>
-
-### PaymentDetails.ChileanBankTransfer
-Chilean domestic bank transfer
-Uses RUT (national taxpayer ID) as the beneficiary identifier.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| document_number | [string](../scalar/#string) | RUT of the beneficiary - 7-9 digits + check digit (K or 0-9). Example: "12345678-9", "1234567-K". |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary full name (max 45 chars). |
-| bank_code | [string](../scalar/#string) | Destination bank code - 3 digits (e.g. "012" for BCI). |
-| account_number | [string](../scalar/#string) | Destination account number - up to 18 digits (zero-padded by the provider if needed). |
-| account_type | optional [PaymentDetails.ChileanBankTransfer.AccountType](#tzero-v1-common-PaymentDetails-ChileanBankTransfer-AccountType) | Account type. Optional, but some payout routes require it; send it when known. |
-
-
-<a name="tzero-v1-common-PaymentDetails-Cnaps"></a>
-
-### PaymentDetails.Cnaps
-The China National Advanced Payment System
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| account_number | [string](../scalar/#string) | 6-25 digits |
-| cnaps_code | [string](../scalar/#string) | 12 digits (encodes the bank + branch) |
-| beneficiary_name_local | [string](../scalar/#string) | Beneficiary name in Chinese characters |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary name in Latin characters |
-| business | [PaymentDetails.Cnaps.Business](#tzero-v1-common-PaymentDetails-Cnaps-Business) | **One of `beneficiary`.**  |
-| person | [PaymentDetails.Cnaps.Person](#tzero-v1-common-PaymentDetails-Cnaps-Person) | **One of `beneficiary`.**  |
-| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
-| declarant | optional [PaymentDetails.Cnaps.Declarant](#tzero-v1-common-PaymentDetails-Cnaps-Declarant) | Mainland China person in whose name the payment's balance-of-payments declaration is filed. Which party that person must represent is the payout provider's rule; a payout provider that needs a declarant refuses a payout without one. |
-
-
-<a name="tzero-v1-common-PaymentDetails-Cnaps-Business"></a>
-
-### PaymentDetails.Cnaps.Business
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| license_number | [string](../scalar/#string) | Business license number (Unified Social Credit Code) - 18 digits or uppercase letters |
-
-
-<a name="tzero-v1-common-PaymentDetails-Cnaps-Declarant"></a>
-
-### PaymentDetails.Cnaps.Declarant
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| name | [string](../scalar/#string) | Full name |
-| id_number | [string](../scalar/#string) | ID number - 17 digits followed by a digit or X |
-| mobile | [string](../scalar/#string) | Mobile number: digits, spaces, dashes and brackets, with an optional leading + |
-
-
-<a name="tzero-v1-common-PaymentDetails-Cnaps-Person"></a>
-
-### PaymentDetails.Cnaps.Person
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| id_number | [string](../scalar/#string) | ID number - 17 digits followed by a digit or X |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianAch"></a>
-
-### PaymentDetails.ColombianAch
-Colombian ACH (Automated Clearing House) bank transfer.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| document_number | [string](../scalar/#string) |  |
-| document_type | [PaymentDetails.ColombianAch.DocumentType](#tzero-v1-common-PaymentDetails-ColombianAch-DocumentType) |  |
-| bank_code | [string](../scalar/#string) |  |
-| account_number | [string](../scalar/#string) |  |
-| account_type | [PaymentDetails.ColombianAch.AccountType](#tzero-v1-common-PaymentDetails-ColombianAch-AccountType) |  |
-| beneficiary_name | [string](../scalar/#string) |  |
-| phone_number | optional [string](../scalar/#string) | Beneficiary phone number. Optional, but some payout routes require it; send it when known. |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianBreb"></a>
-
-### PaymentDetails.ColombianBreb
-Colombian Bre-B high-speed payment rail from Banco de la Republica.
-Same fields as ColombianAch except no phone_number.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| document_number | [string](../scalar/#string) |  |
-| document_type | [PaymentDetails.ColombianBreb.DocumentType](#tzero-v1-common-PaymentDetails-ColombianBreb-DocumentType) |  |
-| bank_code | [string](../scalar/#string) |  |
-| account_number | [string](../scalar/#string) |  |
-| account_type | [PaymentDetails.ColombianBreb.AccountType](#tzero-v1-common-PaymentDetails-ColombianBreb-AccountType) |  |
-| beneficiary_name | [string](../scalar/#string) |  |
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| ACH_ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| ACH_ACCOUNT_TYPE_CHECKING | 10 |  |
+| ACH_ACCOUNT_TYPE_SAVINGS | 20 |  |
 
 
 <a name="tzero-v1-common-PaymentDetails-DomesticWire"></a>
@@ -204,30 +137,6 @@ Same fields as ColombianAch except no phone_number.
 | wire_reference | [string](../scalar/#string) |  |
 
 
-<a name="tzero-v1-common-PaymentDetails-Fast"></a>
-
-### PaymentDetails.Fast
-FAST - Turkish instant payment system. Addressed by IBAN or a KOLAS proxy.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| iban | [string](../scalar/#string) | **One of `destination`.** Turkish IBAN (26 characters: TR + 2 check digits + 5-digit bank code + 1 reserved digit + 16-char alphanumeric account). |
-| proxy | [PaymentDetails.Fast.Proxy](#tzero-v1-common-PaymentDetails-Fast-Proxy) | **One of `destination`.** KOLAS proxy (mobile / email / national ID / passport). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-Fast-Proxy"></a>
-
-### PaymentDetails.Fast.Proxy
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| proxy_type | [PaymentDetails.Fast.Proxy.ProxyType](#tzero-v1-common-PaymentDetails-Fast-Proxy-ProxyType) | KOLAS proxy type - determines the format of value. |
-| value | [string](../scalar/#string) | KOLAS proxy value; format depends on proxy_type: - MOBILE: international format (e.g. "+905XXXXXXXXX") - EMAIL: valid email address - NATIONAL_ID: Turkish national ID number - PASSPORT: passport number |
-
-
 <a name="tzero-v1-common-PaymentDetails-Fps"></a>
 
 ### PaymentDetails.Fps
@@ -241,6 +150,18 @@ FAST - Turkish instant payment system. Addressed by IBAN or a KOLAS proxy.
 | reference | [string](../scalar/#string) | Capped at the width of the FPS scheme's reference information field, which is narrower than the beneficiary name field. |
 
 
+<a name="tzero-v1-common-PaymentDetails-MPesa"></a>
+
+### PaymentDetails.MPesa
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| beneficiary_phone | [string](../scalar/#string) | Phone number in international format without + sign Examples: 254708374149 (Kenya), 255712345678 (Tanzania), 256712345678 (Uganda) Required: Yes |
+| account_reference | [string](../scalar/#string) | Account reference (max 12 chars, alphanumeric) Required: Yes |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary name |
+
+
 <a name="tzero-v1-common-PaymentDetails-GCash"></a>
 
 ### PaymentDetails.GCash
@@ -251,20 +172,6 @@ FAST - Turkish instant payment system. Addressed by IBAN or a KOLAS proxy.
 | beneficiary_name | [string](../scalar/#string) |  |
 | beneficiary_phone | [string](../scalar/#string) | Recipient phone |
 | payment_reference | [string](../scalar/#string) |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-Gip"></a>
-
-### PaymentDetails.Gip
-GIP - Ghana Interbank Payment operated by GhIPSS.
-Domestic bank transfers using a bank sort code and account number.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| sort_code | [string](../scalar/#string) | Destination bank sort code (6 numeric digits assigned by GhIPSS). |
-| account_number | [string](../scalar/#string) | Destination account number. |
-| account_name | [string](../scalar/#string) | Name registered on the destination account. |
-| reference | [string](../scalar/#string) | Payment reference/description (optional). |
 
 
 <a name="tzero-v1-common-PaymentDetails-IndianBankTransfer"></a>
@@ -301,6 +208,550 @@ Method 2: IMPS P2P (Mobile + MMID)
 | ----- | ---- | ----------- |
 | beneficiary_phone | [string](../scalar/#string) | Indian mobile number (10 digits, starting from 6–9). |
 | mmid | [string](../scalar/#string) | MMID: 7-digit Mobile Money Identifier. |
+
+
+<a name="tzero-v1-common-PaymentDetails-IndianBankTransfer-BeneficiaryType"></a>
+
+### PaymentDetails.IndianBankTransfer.BeneficiaryType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| BENEFICIARY_TYPE_UNSPECIFIED | 0 |  |
+| BENEFICIARY_TYPE_INDIVIDUAL | 10 | Natural person. |
+| BENEFICIARY_TYPE_COMPANY | 20 | Business entity. |
+
+
+<a name="tzero-v1-common-PaymentDetails-Pesonet"></a>
+
+### PaymentDetails.Pesonet
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| recipient_financial_institution | [string](../scalar/#string) | Recipient institution: receiving bank or participating non‑bank chosen from a PESONet list. |
+| recipient_identifier | [string](../scalar/#string) | Recipient identifier: Account number (some banks also allow email/mobile). |
+| recipient_account_name | [string](../scalar/#string) | Recipient account name: the name as registered on the account. Capped at the width of the ISO 20022 creditor name element PESONet carries. |
+| purpose_of_transfer | optional [string](../scalar/#string) | Purpose of Transfer (Optional/Mandatory depending on bank) |
+| recipient_address_email | optional [string](../scalar/#string) | Recipient's Address/Email (Optional/Mandatory depending on bank) |
+
+
+<a name="tzero-v1-common-PaymentDetails-Instapay"></a>
+
+### PaymentDetails.Instapay
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| recipient_institution | [string](../scalar/#string) | Recipient institution: receiving bank or e‑money issuer selected from an InstaPay list. |
+| recipient_identifier | [string](../scalar/#string) | Recipient identifier (one of): Account number, or Mobile number, or Email address, or QR code (scanned/uploaded “InstaPay QR”). |
+| recipient_account_name | [string](../scalar/#string) | Recipient account name: the name as registered on the account or wallet. Capped at the width of the ISO 20022 creditor name element InstaPay carries. |
+| purpose_of_transfer | optional [string](../scalar/#string) | Purpose of Transfer (Optional/Mandatory depending on bank) |
+
+
+<a name="tzero-v1-common-PaymentDetails-PakistanBankTransfer"></a>
+
+### PaymentDetails.PakistanBankTransfer
+Pakistan Bank Transfer - Domestic transfers using Pakistani IBAN
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| iban | [string](../scalar/#string) | Pakistani IBAN (24 characters: PK + 2 check digits + 4-letter bank identifier + 16-char alphanumeric account) Example: PK36SCBL0000001123456702 |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
+| beneficiary_cnic | optional [string](../scalar/#string) | (Optional) Beneficiary CNIC (13 digits, no dashes) — sometimes required by receiving banks |
+| payment_reference | [string](../scalar/#string) | Payment reference/description |
+
+
+<a name="tzero-v1-common-PaymentDetails-PakistanMobileWallet"></a>
+
+### PaymentDetails.PakistanMobileWallet
+Pakistan Mobile Wallet - JazzCash, Easypaisa, SadaPay, NayaPay and other wallets
+Transfers are made using the mobile number linked to the wallet account; CNIC is required for verification
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| wallet_provider | [PaymentDetails.PakistanMobileWallet.PakistanWalletProvider](#tzero-v1-common-PaymentDetails-PakistanMobileWallet-PakistanWalletProvider) | Wallet provider |
+| mobile_number | [string](../scalar/#string) | Mobile number linked to the wallet (Pak local 03XXXXXXXXX or international 923XXXXXXXXX) |
+| cnic | [string](../scalar/#string) | CNIC (Computerized National Identity Card) - 13 digits without dashes |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name as registered with the wallet |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional) |
+
+
+<a name="tzero-v1-common-PaymentDetails-PakistanMobileWallet-PakistanWalletProvider"></a>
+
+### PaymentDetails.PakistanMobileWallet.PakistanWalletProvider
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| PAKISTAN_WALLET_PROVIDER_UNSPECIFIED | 0 |  |
+| PAKISTAN_WALLET_PROVIDER_JAZZCASH | 10 |  |
+| PAKISTAN_WALLET_PROVIDER_EASYPAISA | 20 |  |
+| PAKISTAN_WALLET_PROVIDER_SADAPAY | 30 |  |
+| PAKISTAN_WALLET_PROVIDER_NAYAPAY | 40 |  |
+| PAKISTAN_WALLET_PROVIDER_OTHER | 100 |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-Pix"></a>
+
+### PaymentDetails.Pix
+Pix payment instructions using a key pair, a BR Code, or both.
+When br_code is present, it is the payment instruction to present to the payer.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| key_type | [PaymentDetails.Pix.KeyType](#tzero-v1-common-PaymentDetails-Pix-KeyType) | Pix key type; supplied together with key_value when a separate key is available. no validation: key presence is constrained by the message-level key-pair rule. |
+| key_value | [string](../scalar/#string) | Pix key value; its format is determined by key_type. CPF: 11 digits; CNPJ: 14 digits; EMAIL: email address. PHONE: international format (e.g., "+5511999999999"). EVP: UUID with hyphens (e.g., "123e4567-e89b-12d3-a456-426614174000"). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
+| beneficiary_tax_id | optional [string](../scalar/#string) | (Optional) Beneficiary's CPF (11 digits) or CNPJ (14 digits) for verification |
+| payment_reference | optional [string](../scalar/#string) | Payment reference; for QR-based payments, carries the Pix txid used for reconciliation, distinct from the payment's end-to-end ID. |
+| br_code | optional [string](../scalar/#string) | Complete Pix Copia e Cola payload. Present it unchanged as copyable text or encode it unchanged into a QR image; do not substitute a transfer by key. |
+| br_code_expires_at | [google.protobuf.Timestamp](../scalar/#google-protobuf-Timestamp) | Provider-reported validity deadline for receipt of funds associated with br_code. Late-payment handling is agreed with the provider; absence means unspecified. no validation: historical expiry is valid; br_code presence is constrained at message level. |
+
+
+<a name="tzero-v1-common-PaymentDetails-Pix-KeyType"></a>
+
+### PaymentDetails.Pix.KeyType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| KEY_TYPE_UNSPECIFIED | 0 |  |
+| KEY_TYPE_CPF | 10 | CPF - Cadastro de Pessoas Físicas (Individual Taxpayer Registry) - 11 digits |
+| KEY_TYPE_CNPJ | 20 | CNPJ - Cadastro Nacional da Pessoa Jurídica (Business Tax ID) - 14 digits |
+| KEY_TYPE_EMAIL | 30 | Email address |
+| KEY_TYPE_PHONE | 40 | Phone number in international format |
+| KEY_TYPE_EVP | 50 | EVP - Random key (UUID format) |
+
+
+<a name="tzero-v1-common-PaymentDetails-AfricanMobileMoney"></a>
+
+### PaymentDetails.AfricanMobileMoney
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| network | [PaymentDetails.AfricanMobileMoney.Network](#tzero-v1-common-PaymentDetails-AfricanMobileMoney-Network) | The phone network |
+| beneficiary_phone | [string](../scalar/#string) | Phone number in international format without + sign Required: Yes |
+| account_reference | [string](../scalar/#string) | Account reference (max 12 chars, alphanumeric) Required: Yes |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary name |
+
+
+<a name="tzero-v1-common-PaymentDetails-AfricanMobileMoney-Network"></a>
+
+### PaymentDetails.AfricanMobileMoney.Network
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| NETWORK_UNDEFINED | 0 |  |
+| NETWORK_M_PESA | 10 |  |
+| NETWORK_AIRTEL | 20 |  |
+| NETWORK_MTN | 30 |  |
+| NETWORK_VODACOM | 40 |  |
+| NETWORK_ORANGE | 50 |  |
+| NETWORK_VODAFONE | 60 |  |
+| NETWORK_FREE | 70 |  |
+| NETWORK_ZAMTEL | 80 |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-Cnaps"></a>
+
+### PaymentDetails.Cnaps
+The China National Advanced Payment System
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| account_number | [string](../scalar/#string) | 6-25 digits |
+| cnaps_code | [string](../scalar/#string) | 12 digits (encodes the bank + branch) |
+| beneficiary_name_local | [string](../scalar/#string) | Beneficiary name in Chinese characters |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary name in Latin characters |
+| business | [PaymentDetails.Cnaps.Business](#tzero-v1-common-PaymentDetails-Cnaps-Business) | **One of `beneficiary`.**  |
+| person | [PaymentDetails.Cnaps.Person](#tzero-v1-common-PaymentDetails-Cnaps-Person) | **One of `beneficiary`.**  |
+| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
+| declarant | optional [PaymentDetails.Cnaps.Declarant](#tzero-v1-common-PaymentDetails-Cnaps-Declarant) | Mainland China person in whose name the payment's balance-of-payments declaration is filed. Which party that person must represent is the payout provider's rule; a payout provider that needs a declarant refuses a payout without one. |
+
+
+<a name="tzero-v1-common-PaymentDetails-Cnaps-Business"></a>
+
+### PaymentDetails.Cnaps.Business
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| license_number | [string](../scalar/#string) | Business license number (Unified Social Credit Code) - 18 digits or uppercase letters |
+
+
+<a name="tzero-v1-common-PaymentDetails-Cnaps-Person"></a>
+
+### PaymentDetails.Cnaps.Person
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| id_number | [string](../scalar/#string) | ID number - 17 digits followed by a digit or X |
+
+
+<a name="tzero-v1-common-PaymentDetails-Cnaps-Declarant"></a>
+
+### PaymentDetails.Cnaps.Declarant
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| name | [string](../scalar/#string) | Full name |
+| id_number | [string](../scalar/#string) | ID number - 17 digits followed by a digit or X |
+| mobile | [string](../scalar/#string) | Mobile number: digits, spaces, dashes and brackets, with an optional leading + |
+
+
+<a name="tzero-v1-common-PaymentDetails-Nip"></a>
+
+### PaymentDetails.Nip
+NIP - Nigeria Instant Payment system
+Transfers are made using bank code and account number (NUBAN)
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| bank_code | [string](../scalar/#string) | Bank code (e.g., "00001") |
+| account_number | [string](../scalar/#string) | Account number (NUBAN format) |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
+| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
+
+
+<a name="tzero-v1-common-PaymentDetails-Rtp"></a>
+
+### PaymentDetails.Rtp
+RTP - Real-Time Payments (USA)
+Real-time bank-to-bank transfers using routing and account numbers
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| routing_number | [string](../scalar/#string) | ABA routing number (9 digits) |
+| account_number | [string](../scalar/#string) |  |
+| account_type | [PaymentDetails.Rtp.RtpAccountType](#tzero-v1-common-PaymentDetails-Rtp-RtpAccountType) |  |
+| bank_name | [string](../scalar/#string) |  |
+| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
+
+
+<a name="tzero-v1-common-PaymentDetails-Rtp-RtpAccountType"></a>
+
+### PaymentDetails.Rtp.RtpAccountType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| RTP_ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| RTP_ACCOUNT_TYPE_CHECKING | 10 |  |
+| RTP_ACCOUNT_TYPE_SAVINGS | 20 |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-ChileanBankTransfer"></a>
+
+### PaymentDetails.ChileanBankTransfer
+Chilean domestic bank transfer
+Uses RUT (national taxpayer ID) as the beneficiary identifier.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| document_number | [string](../scalar/#string) | RUT of the beneficiary - 7-9 digits + check digit (K or 0-9). Example: "12345678-9", "1234567-K". |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary full name (max 45 chars). |
+| bank_code | [string](../scalar/#string) | Destination bank code - 3 digits (e.g. "012" for BCI). |
+| account_number | [string](../scalar/#string) | Destination account number - up to 18 digits (zero-padded by the provider if needed). |
+| account_type | optional [PaymentDetails.ChileanBankTransfer.AccountType](#tzero-v1-common-PaymentDetails-ChileanBankTransfer-AccountType) | Account type. Optional, but some payout routes require it; send it when known. |
+
+
+<a name="tzero-v1-common-PaymentDetails-ChileanBankTransfer-AccountType"></a>
+
+### PaymentDetails.ChileanBankTransfer.AccountType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| ACCOUNT_TYPE_CHECKING | 10 | Cuenta Corriente |
+| ACCOUNT_TYPE_VISTA | 20 | Cuenta Vista / Cuenta RUT |
+| ACCOUNT_TYPE_SAVINGS | 40 | Cuenta de Ahorro |
+
+
+<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer"></a>
+
+### PaymentDetails.PeruBankTransfer
+Peruvian domestic bank transfer (PEN, USD-PE)
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| document_number | [string](../scalar/#string) | Document number of the beneficiary. Per document_type: DNI up to 8 digits; CE and RUC may be longer. |
+| document_type | optional [PaymentDetails.PeruBankTransfer.DocumentType](#tzero-v1-common-PaymentDetails-PeruBankTransfer-DocumentType) | Document type. Optional - defaults to DNI on the provider side if unset. |
+| bank_code | [string](../scalar/#string) | Destination bank code (mapped to provider-specific bank codes internally). |
+| account_number | [string](../scalar/#string) | Destination account number. |
+| account_type | [PaymentDetails.PeruBankTransfer.AccountType](#tzero-v1-common-PaymentDetails-PeruBankTransfer-AccountType) |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer-DocumentType"></a>
+
+### PaymentDetails.PeruBankTransfer.DocumentType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
+| DOCUMENT_TYPE_DNI | 10 | DNI - Documento Nacional de Identidad (max 8 digits) |
+| DOCUMENT_TYPE_CE | 20 | CE - Carnet de Extranjeria (foreigner ID) |
+| DOCUMENT_TYPE_RUC | 30 | RUC - Registro Unico de Contribuyentes (business tax ID) |
+
+
+<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer-AccountType"></a>
+
+### PaymentDetails.PeruBankTransfer.AccountType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| ACCOUNT_TYPE_CHECKING | 10 |  |
+| ACCOUNT_TYPE_SAVINGS | 20 |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-ArgentinianBankTransfer"></a>
+
+### PaymentDetails.ArgentinianBankTransfer
+Argentinian domestic bank transfer via CBU or CVU.
+CUIT/CUIL of the beneficiary is carried in Travel Rule Data, not here.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| account_number | [string](../scalar/#string) | CBU (traditional bank account) or CVU (virtual account, starts with "000"), exactly 22 digits. |
+
+
+<a name="tzero-v1-common-PaymentDetails-MexicanBankTransfer"></a>
+
+### PaymentDetails.MexicanBankTransfer
+Mexican domestic bank transfer via SPEI using a CLABE account number.
+RFC of the beneficiary is carried in Travel Rule Data, not here.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary full name. |
+| bank_code | [string](../scalar/#string) | Bank institution code. |
+| account_number | [string](../scalar/#string) | CLABE (Clave Bancaria Estandarizada) - exactly 18 digits. Format: 3 digits bank code + 3 digits plaza code + 11 digits account + 1 check digit. |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianAch"></a>
+
+### PaymentDetails.ColombianAch
+Colombian ACH (Automated Clearing House) bank transfer.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| document_number | [string](../scalar/#string) |  |
+| document_type | [PaymentDetails.ColombianAch.DocumentType](#tzero-v1-common-PaymentDetails-ColombianAch-DocumentType) |  |
+| bank_code | [string](../scalar/#string) |  |
+| account_number | [string](../scalar/#string) |  |
+| account_type | [PaymentDetails.ColombianAch.AccountType](#tzero-v1-common-PaymentDetails-ColombianAch-AccountType) |  |
+| beneficiary_name | [string](../scalar/#string) |  |
+| phone_number | optional [string](../scalar/#string) | Beneficiary phone number. Optional, but some payout routes require it; send it when known. |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianAch-DocumentType"></a>
+
+### PaymentDetails.ColombianAch.DocumentType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
+| DOCUMENT_TYPE_CC | 10 | CC - Cedula de Ciudadania |
+| DOCUMENT_TYPE_CE | 20 | CE - Cedula de Extranjeria |
+| DOCUMENT_TYPE_NIT | 30 | NIT - Numero de Identificacion Tributaria (business tax ID) |
+| DOCUMENT_TYPE_TI | 40 | TI - Tarjeta de Identidad |
+| DOCUMENT_TYPE_PP | 50 | PP - Pasaporte |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianAch-AccountType"></a>
+
+### PaymentDetails.ColombianAch.AccountType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| ACCOUNT_TYPE_SAVINGS | 10 | Cuenta de Ahorros |
+| ACCOUNT_TYPE_CHECKING | 20 | Cuenta Corriente |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianBreb"></a>
+
+### PaymentDetails.ColombianBreb
+Colombian Bre-B high-speed payment rail from Banco de la Republica.
+Same fields as ColombianAch except no phone_number.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| document_number | [string](../scalar/#string) |  |
+| document_type | [PaymentDetails.ColombianBreb.DocumentType](#tzero-v1-common-PaymentDetails-ColombianBreb-DocumentType) |  |
+| bank_code | [string](../scalar/#string) |  |
+| account_number | [string](../scalar/#string) |  |
+| account_type | [PaymentDetails.ColombianBreb.AccountType](#tzero-v1-common-PaymentDetails-ColombianBreb-AccountType) |  |
+| beneficiary_name | [string](../scalar/#string) |  |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianBreb-DocumentType"></a>
+
+### PaymentDetails.ColombianBreb.DocumentType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
+| DOCUMENT_TYPE_CC | 10 | CC - Cedula de Ciudadania |
+| DOCUMENT_TYPE_CE | 20 | CE - Cedula de Extranjeria |
+| DOCUMENT_TYPE_NIT | 30 | NIT - Numero de Identificacion Tributaria (business tax ID) |
+| DOCUMENT_TYPE_TI | 40 | TI - Tarjeta de Identidad |
+| DOCUMENT_TYPE_PP | 50 | PP - Pasaporte |
+
+
+<a name="tzero-v1-common-PaymentDetails-ColombianBreb-AccountType"></a>
+
+### PaymentDetails.ColombianBreb.AccountType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
+| ACCOUNT_TYPE_SAVINGS | 10 | Cuenta de Ahorros |
+| ACCOUNT_TYPE_CHECKING | 20 | Cuenta Corriente |
+
+
+<a name="tzero-v1-common-PaymentDetails-Gip"></a>
+
+### PaymentDetails.Gip
+GIP - Ghana Interbank Payment operated by GhIPSS.
+Domestic bank transfers using a bank sort code and account number.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| sort_code | [string](../scalar/#string) | Destination bank sort code (6 numeric digits assigned by GhIPSS). |
+| account_number | [string](../scalar/#string) | Destination account number. |
+| account_name | [string](../scalar/#string) | Name registered on the destination account. |
+| reference | [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-Uaefts"></a>
+
+### PaymentDetails.Uaefts
+UAEFTS - UAE Funds Transfer System operated by the Central Bank of the UAE.
+Domestic transfers addressed by IBAN.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| iban | [string](../scalar/#string) | UAE IBAN (23 characters: AE + 2 check digits + 19 digits). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| purpose_code | [string](../scalar/#string) | CBUAE purpose-of-payment code (3 uppercase letters). Format-checked only; the code list changes regularly and is intentionally not validated here. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-VietQr"></a>
+
+### PaymentDetails.VietQr
+VietQR - Vietnamese bank transfer addressed by a resolved QR code.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| bank_bin | [string](../scalar/#string) | NAPAS bank identifier (6 digits). |
+| account_number | [string](../scalar/#string) | Beneficiary account number (up to 19 digits). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-Napas"></a>
+
+### PaymentDetails.Napas
+NAPAS 247 - Vietnamese instant transfer addressed by account number or card number.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| bank_bin | [string](../scalar/#string) | NAPAS bank identifier (6 digits). |
+| account_number | [string](../scalar/#string) | **One of `destination`.** Account number (up to 19 digits). |
+| card_number | [string](../scalar/#string) | **One of `destination`.** Card number (16-19 digits). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-Fast"></a>
+
+### PaymentDetails.Fast
+FAST - Turkish instant payment system. Addressed by IBAN or a KOLAS proxy.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| iban | [string](../scalar/#string) | **One of `destination`.** Turkish IBAN (26 characters: TR + 2 check digits + 5-digit bank code + 1 reserved digit + 16-char alphanumeric account). |
+| proxy | [PaymentDetails.Fast.Proxy](#tzero-v1-common-PaymentDetails-Fast-Proxy) | **One of `destination`.** KOLAS proxy (mobile / email / national ID / passport). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-Fast-Proxy"></a>
+
+### PaymentDetails.Fast.Proxy
+
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| proxy_type | [PaymentDetails.Fast.Proxy.ProxyType](#tzero-v1-common-PaymentDetails-Fast-Proxy-ProxyType) | KOLAS proxy type - determines the format of value. |
+| value | [string](../scalar/#string) | KOLAS proxy value; format depends on proxy_type: - MOBILE: international format (e.g. "+905XXXXXXXXX") - EMAIL: valid email address - NATIONAL_ID: Turkish national ID number - PASSPORT: passport number |
+
+
+<a name="tzero-v1-common-PaymentDetails-Fast-Proxy-ProxyType"></a>
+
+### PaymentDetails.Fast.Proxy.ProxyType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| PROXY_TYPE_UNSPECIFIED | 0 |  |
+| PROXY_TYPE_MOBILE | 10 | Mobile phone number |
+| PROXY_TYPE_EMAIL | 20 | Email address |
+| PROXY_TYPE_NATIONAL_ID | 30 | National ID number |
+| PROXY_TYPE_PASSPORT | 40 | Passport number |
+
+
+<a name="tzero-v1-common-PaymentDetails-PromptPay"></a>
+
+### PaymentDetails.PromptPay
+PromptPay - Thai instant transfer addressed by a registered proxy.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| proxy_type | [PaymentDetails.PromptPay.ProxyType](#tzero-v1-common-PaymentDetails-PromptPay-ProxyType) | Proxy type - determines the format of identifier. |
+| identifier | [string](../scalar/#string) | Proxy value; format depends on proxy_type: - MOBILE: Thai mobile number - NATIONAL_ID: 13-digit Thai national ID - TAX_ID: Thai tax identification number |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
+
+
+<a name="tzero-v1-common-PaymentDetails-PromptPay-ProxyType"></a>
+
+### PaymentDetails.PromptPay.ProxyType
+
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| PROXY_TYPE_UNSPECIFIED | 0 |  |
+| PROXY_TYPE_MOBILE | 10 | Mobile phone number |
+| PROXY_TYPE_NATIONAL_ID | 20 | National ID number (13 digits) |
+| PROXY_TYPE_TAX_ID | 30 | Tax identification number |
+
+
+<a name="tzero-v1-common-PaymentDetails-ThaiBankTransfer"></a>
+
+### PaymentDetails.ThaiBankTransfer
+Thai domestic bank transfer (ORFT online transfer, BAHTNET RTGS).
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| bank_code | [string](../scalar/#string) | Thai bank code. |
+| account_number | [string](../scalar/#string) | Beneficiary account number (up to 15 digits). |
+| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
+| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
 
 
 <a name="tzero-v1-common-PaymentDetails-IndonesianBankTransfer"></a>
@@ -342,158 +793,6 @@ Indonesian e-wallet transfer (GoPay, OVO, DANA, ShopeePay, LinkAja, etc.).
 | payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
 
 
-<a name="tzero-v1-common-PaymentDetails-Instapay"></a>
-
-### PaymentDetails.Instapay
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| recipient_institution | [string](../scalar/#string) | Recipient institution: receiving bank or e‑money issuer selected from an InstaPay list. |
-| recipient_identifier | [string](../scalar/#string) | Recipient identifier (one of): Account number, or Mobile number, or Email address, or QR code (scanned/uploaded “InstaPay QR”). |
-| recipient_account_name | [string](../scalar/#string) | Recipient account name: the name as registered on the account or wallet. Capped at the width of the ISO 20022 creditor name element InstaPay carries. |
-| purpose_of_transfer | optional [string](../scalar/#string) | Purpose of Transfer (Optional/Mandatory depending on bank) |
-
-
-<a name="tzero-v1-common-PaymentDetails-MPesa"></a>
-
-### PaymentDetails.MPesa
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| beneficiary_phone | [string](../scalar/#string) | Phone number in international format without + sign Examples: 254708374149 (Kenya), 255712345678 (Tanzania), 256712345678 (Uganda) Required: Yes |
-| account_reference | [string](../scalar/#string) | Account reference (max 12 chars, alphanumeric) Required: Yes |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary name |
-
-
-<a name="tzero-v1-common-PaymentDetails-MexicanBankTransfer"></a>
-
-### PaymentDetails.MexicanBankTransfer
-Mexican domestic bank transfer via SPEI using a CLABE account number.
-RFC of the beneficiary is carried in Travel Rule Data, not here.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary full name. |
-| bank_code | [string](../scalar/#string) | Bank institution code. |
-| account_number | [string](../scalar/#string) | CLABE (Clave Bancaria Estandarizada) - exactly 18 digits. Format: 3 digits bank code + 3 digits plaza code + 11 digits account + 1 check digit. |
-
-
-<a name="tzero-v1-common-PaymentDetails-Napas"></a>
-
-### PaymentDetails.Napas
-NAPAS 247 - Vietnamese instant transfer addressed by account number or card number.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| bank_bin | [string](../scalar/#string) | NAPAS bank identifier (6 digits). |
-| account_number | [string](../scalar/#string) | **One of `destination`.** Account number (up to 19 digits). |
-| card_number | [string](../scalar/#string) | **One of `destination`.** Card number (16-19 digits). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-Nip"></a>
-
-### PaymentDetails.Nip
-NIP - Nigeria Instant Payment system
-Transfers are made using bank code and account number (NUBAN)
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| bank_code | [string](../scalar/#string) | Bank code (e.g., "00001") |
-| account_number | [string](../scalar/#string) | Account number (NUBAN format) |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
-| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
-
-
-<a name="tzero-v1-common-PaymentDetails-PakistanBankTransfer"></a>
-
-### PaymentDetails.PakistanBankTransfer
-Pakistan Bank Transfer - Domestic transfers using Pakistani IBAN
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| iban | [string](../scalar/#string) | Pakistani IBAN (24 characters: PK + 2 check digits + 4-letter bank identifier + 16-char alphanumeric account) Example: PK36SCBL0000001123456702 |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
-| beneficiary_cnic | optional [string](../scalar/#string) | (Optional) Beneficiary CNIC (13 digits, no dashes) — sometimes required by receiving banks |
-| payment_reference | [string](../scalar/#string) | Payment reference/description |
-
-
-<a name="tzero-v1-common-PaymentDetails-PakistanMobileWallet"></a>
-
-### PaymentDetails.PakistanMobileWallet
-Pakistan Mobile Wallet - JazzCash, Easypaisa, SadaPay, NayaPay and other wallets
-Transfers are made using the mobile number linked to the wallet account; CNIC is required for verification
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| wallet_provider | [PaymentDetails.PakistanMobileWallet.PakistanWalletProvider](#tzero-v1-common-PaymentDetails-PakistanMobileWallet-PakistanWalletProvider) | Wallet provider |
-| mobile_number | [string](../scalar/#string) | Mobile number linked to the wallet (Pak local 03XXXXXXXXX or international 923XXXXXXXXX) |
-| cnic | [string](../scalar/#string) | CNIC (Computerized National Identity Card) - 13 digits without dashes |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name as registered with the wallet |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional) |
-
-
-<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer"></a>
-
-### PaymentDetails.PeruBankTransfer
-Peruvian domestic bank transfer (PEN, USD-PE)
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| document_number | [string](../scalar/#string) | Document number of the beneficiary. Per document_type: DNI up to 8 digits; CE and RUC may be longer. |
-| document_type | optional [PaymentDetails.PeruBankTransfer.DocumentType](#tzero-v1-common-PaymentDetails-PeruBankTransfer-DocumentType) | Document type. Optional - defaults to DNI on the provider side if unset. |
-| bank_code | [string](../scalar/#string) | Destination bank code (mapped to provider-specific bank codes internally). |
-| account_number | [string](../scalar/#string) | Destination account number. |
-| account_type | [PaymentDetails.PeruBankTransfer.AccountType](#tzero-v1-common-PaymentDetails-PeruBankTransfer-AccountType) |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-Pesonet"></a>
-
-### PaymentDetails.Pesonet
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| recipient_financial_institution | [string](../scalar/#string) | Recipient institution: receiving bank or participating non‑bank chosen from a PESONet list. |
-| recipient_identifier | [string](../scalar/#string) | Recipient identifier: Account number (some banks also allow email/mobile). |
-| recipient_account_name | [string](../scalar/#string) | Recipient account name: the name as registered on the account. Capped at the width of the ISO 20022 creditor name element PESONet carries. |
-| purpose_of_transfer | optional [string](../scalar/#string) | Purpose of Transfer (Optional/Mandatory depending on bank) |
-| recipient_address_email | optional [string](../scalar/#string) | Recipient's Address/Email (Optional/Mandatory depending on bank) |
-
-
-<a name="tzero-v1-common-PaymentDetails-Pix"></a>
-
-### PaymentDetails.Pix
-Pix payment instructions using a key pair, a BR Code, or both.
-When br_code is present, it is the payment instruction to present to the payer.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| key_type | [PaymentDetails.Pix.KeyType](#tzero-v1-common-PaymentDetails-Pix-KeyType) | Pix key type; supplied together with key_value when a separate key is available. no validation: key presence is constrained by the message-level key-pair rule. |
-| key_value | [string](../scalar/#string) | Pix key value; its format is determined by key_type. CPF: 11 digits; CNPJ: 14 digits; EMAIL: email address. PHONE: international format (e.g., "+5511999999999"). EVP: UUID with hyphens (e.g., "123e4567-e89b-12d3-a456-426614174000"). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
-| beneficiary_tax_id | optional [string](../scalar/#string) | (Optional) Beneficiary's CPF (11 digits) or CNPJ (14 digits) for verification |
-| payment_reference | optional [string](../scalar/#string) | Payment reference; for QR-based payments, carries the Pix txid used for reconciliation, distinct from the payment's end-to-end ID. |
-| br_code | optional [string](../scalar/#string) | Complete Pix Copia e Cola payload. Present it unchanged as copyable text or encode it unchanged into a QR image; do not substitute a transfer by key. |
-| br_code_expires_at | [google.protobuf.Timestamp](../scalar/#google-protobuf-Timestamp) | Provider-reported validity deadline for receipt of funds associated with br_code. Late-payment handling is agreed with the provider; absence means unspecified. no validation: historical expiry is valid; br_code presence is constrained at message level. |
-
-
-<a name="tzero-v1-common-PaymentDetails-PromptPay"></a>
-
-### PaymentDetails.PromptPay
-PromptPay - Thai instant transfer addressed by a registered proxy.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| proxy_type | [PaymentDetails.PromptPay.ProxyType](#tzero-v1-common-PaymentDetails-PromptPay-ProxyType) | Proxy type - determines the format of identifier. |
-| identifier | [string](../scalar/#string) | Proxy value; format depends on proxy_type: - MOBILE: Thai mobile number - NATIONAL_ID: 13-digit Thai national ID - TAX_ID: Thai tax identification number |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
 <a name="tzero-v1-common-PaymentDetails-ProviderDefined"></a>
 
 ### PaymentDetails.ProviderDefined
@@ -508,33 +807,6 @@ forwarded to the provider without interpretation.
 | payload | [bytes](../scalar/#bytes) | Opaque provider-defined payload; maximum 10 KiB. Format agreed off-network. |
 
 
-<a name="tzero-v1-common-PaymentDetails-Rtp"></a>
-
-### PaymentDetails.Rtp
-RTP - Real-Time Payments (USA)
-Real-time bank-to-bank transfers using routing and account numbers
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| routing_number | [string](../scalar/#string) | ABA routing number (9 digits) |
-| account_number | [string](../scalar/#string) |  |
-| account_type | [PaymentDetails.Rtp.RtpAccountType](#tzero-v1-common-PaymentDetails-Rtp-RtpAccountType) |  |
-| bank_name | [string](../scalar/#string) |  |
-| payment_reference | [string](../scalar/#string) | Payment reference/description (optional) |
-
-
-<a name="tzero-v1-common-PaymentDetails-Sepa"></a>
-
-### PaymentDetails.Sepa
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| iban | [string](../scalar/#string) |  |
-| beneficiary_name | [string](../scalar/#string) |  |
-| payment_reference | [string](../scalar/#string) |  |
-
-
 <a name="tzero-v1-common-PaymentDetails-Sptr"></a>
 
 ### PaymentDetails.Sptr
@@ -547,278 +819,6 @@ addressed by IBAN.
 | beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
 | bank_name | [string](../scalar/#string) | Name of the bank that holds the beneficiary account. |
 | payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-Swift"></a>
-
-### PaymentDetails.Swift
-
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| swift_code | [string](../scalar/#string) | Beneficiary's bank SWIFT/BIC code (8 or 11 characters). The party prefix is alphanumeric. |
-| account_number | [string](../scalar/#string) | Beneficiary's account number (format varies by country) Could be IBAN, account number, or other format |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name |
-| beneficiary_address | [string](../scalar/#string) | Beneficiary's address |
-| payment_reference | [string](../scalar/#string) |  |
-| bank_name | [string](../scalar/#string) | Beneficiary's bank name |
-| bank_country | [string](../scalar/#string) | Beneficiary's bank country (ISO 3166-1 alpha-2) |
-| intermediary_bank | [PaymentDetails.Swift.IntermediaryBank](#tzero-v1-common-PaymentDetails-Swift-IntermediaryBank) |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-Swift-IntermediaryBank"></a>
-
-### PaymentDetails.Swift.IntermediaryBank
-Intermediary bank details (optional)
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| swift_code | [string](../scalar/#string) |  |
-| bank_name | [string](../scalar/#string) |  |
-| account_number | [string](../scalar/#string) |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-ThaiBankTransfer"></a>
-
-### PaymentDetails.ThaiBankTransfer
-Thai domestic bank transfer (ORFT online transfer, BAHTNET RTGS).
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| bank_code | [string](../scalar/#string) | Thai bank code. |
-| account_number | [string](../scalar/#string) | Beneficiary account number (up to 15 digits). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-Uaefts"></a>
-
-### PaymentDetails.Uaefts
-UAEFTS - UAE Funds Transfer System operated by the Central Bank of the UAE.
-Domestic transfers addressed by IBAN.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| iban | [string](../scalar/#string) | UAE IBAN (23 characters: AE + 2 check digits + 19 digits). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| purpose_code | [string](../scalar/#string) | CBUAE purpose-of-payment code (3 uppercase letters). Format-checked only; the code list changes regularly and is intentionally not validated here. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-VietQr"></a>
-
-### PaymentDetails.VietQr
-VietQR - Vietnamese bank transfer addressed by a resolved QR code.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| bank_bin | [string](../scalar/#string) | NAPAS bank identifier (6 digits). |
-| account_number | [string](../scalar/#string) | Beneficiary account number (up to 19 digits). |
-| beneficiary_name | [string](../scalar/#string) | Beneficiary's full name. |
-| payment_reference | optional [string](../scalar/#string) | Payment reference/description (optional). |
-
-
-<a name="tzero-v1-common-PaymentDetails-Ach-AchAccountType"></a>
-
-### PaymentDetails.Ach.AchAccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| ACH_ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| ACH_ACCOUNT_TYPE_CHECKING | 10 |  |
-| ACH_ACCOUNT_TYPE_SAVINGS | 20 |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-AfricanMobileMoney-Network"></a>
-
-### PaymentDetails.AfricanMobileMoney.Network
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| NETWORK_UNDEFINED | 0 |  |
-| NETWORK_M_PESA | 10 |  |
-| NETWORK_AIRTEL | 20 |  |
-| NETWORK_MTN | 30 |  |
-| NETWORK_VODACOM | 40 |  |
-| NETWORK_ORANGE | 50 |  |
-| NETWORK_VODAFONE | 60 |  |
-| NETWORK_FREE | 70 |  |
-| NETWORK_ZAMTEL | 80 |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-ChileanBankTransfer-AccountType"></a>
-
-### PaymentDetails.ChileanBankTransfer.AccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| ACCOUNT_TYPE_CHECKING | 10 | Cuenta Corriente |
-| ACCOUNT_TYPE_VISTA | 20 | Cuenta Vista / Cuenta RUT |
-| ACCOUNT_TYPE_SAVINGS | 40 | Cuenta de Ahorro |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianAch-AccountType"></a>
-
-### PaymentDetails.ColombianAch.AccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| ACCOUNT_TYPE_SAVINGS | 10 | Cuenta de Ahorros |
-| ACCOUNT_TYPE_CHECKING | 20 | Cuenta Corriente |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianAch-DocumentType"></a>
-
-### PaymentDetails.ColombianAch.DocumentType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
-| DOCUMENT_TYPE_CC | 10 | CC - Cedula de Ciudadania |
-| DOCUMENT_TYPE_CE | 20 | CE - Cedula de Extranjeria |
-| DOCUMENT_TYPE_NIT | 30 | NIT - Numero de Identificacion Tributaria (business tax ID) |
-| DOCUMENT_TYPE_TI | 40 | TI - Tarjeta de Identidad |
-| DOCUMENT_TYPE_PP | 50 | PP - Pasaporte |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianBreb-AccountType"></a>
-
-### PaymentDetails.ColombianBreb.AccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| ACCOUNT_TYPE_SAVINGS | 10 | Cuenta de Ahorros |
-| ACCOUNT_TYPE_CHECKING | 20 | Cuenta Corriente |
-
-
-<a name="tzero-v1-common-PaymentDetails-ColombianBreb-DocumentType"></a>
-
-### PaymentDetails.ColombianBreb.DocumentType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
-| DOCUMENT_TYPE_CC | 10 | CC - Cedula de Ciudadania |
-| DOCUMENT_TYPE_CE | 20 | CE - Cedula de Extranjeria |
-| DOCUMENT_TYPE_NIT | 30 | NIT - Numero de Identificacion Tributaria (business tax ID) |
-| DOCUMENT_TYPE_TI | 40 | TI - Tarjeta de Identidad |
-| DOCUMENT_TYPE_PP | 50 | PP - Pasaporte |
-
-
-<a name="tzero-v1-common-PaymentDetails-Fast-Proxy-ProxyType"></a>
-
-### PaymentDetails.Fast.Proxy.ProxyType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| PROXY_TYPE_UNSPECIFIED | 0 |  |
-| PROXY_TYPE_MOBILE | 10 | Mobile phone number |
-| PROXY_TYPE_EMAIL | 20 | Email address |
-| PROXY_TYPE_NATIONAL_ID | 30 | National ID number |
-| PROXY_TYPE_PASSPORT | 40 | Passport number |
-
-
-<a name="tzero-v1-common-PaymentDetails-IndianBankTransfer-BeneficiaryType"></a>
-
-### PaymentDetails.IndianBankTransfer.BeneficiaryType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| BENEFICIARY_TYPE_UNSPECIFIED | 0 |  |
-| BENEFICIARY_TYPE_INDIVIDUAL | 10 | Natural person. |
-| BENEFICIARY_TYPE_COMPANY | 20 | Business entity. |
-
-
-<a name="tzero-v1-common-PaymentDetails-PakistanMobileWallet-PakistanWalletProvider"></a>
-
-### PaymentDetails.PakistanMobileWallet.PakistanWalletProvider
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| PAKISTAN_WALLET_PROVIDER_UNSPECIFIED | 0 |  |
-| PAKISTAN_WALLET_PROVIDER_JAZZCASH | 10 |  |
-| PAKISTAN_WALLET_PROVIDER_EASYPAISA | 20 |  |
-| PAKISTAN_WALLET_PROVIDER_SADAPAY | 30 |  |
-| PAKISTAN_WALLET_PROVIDER_NAYAPAY | 40 |  |
-| PAKISTAN_WALLET_PROVIDER_OTHER | 100 |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer-AccountType"></a>
-
-### PaymentDetails.PeruBankTransfer.AccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| ACCOUNT_TYPE_CHECKING | 10 |  |
-| ACCOUNT_TYPE_SAVINGS | 20 |  |
-
-
-<a name="tzero-v1-common-PaymentDetails-PeruBankTransfer-DocumentType"></a>
-
-### PaymentDetails.PeruBankTransfer.DocumentType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| DOCUMENT_TYPE_UNSPECIFIED | 0 |  |
-| DOCUMENT_TYPE_DNI | 10 | DNI - Documento Nacional de Identidad (max 8 digits) |
-| DOCUMENT_TYPE_CE | 20 | CE - Carnet de Extranjeria (foreigner ID) |
-| DOCUMENT_TYPE_RUC | 30 | RUC - Registro Unico de Contribuyentes (business tax ID) |
-
-
-<a name="tzero-v1-common-PaymentDetails-Pix-KeyType"></a>
-
-### PaymentDetails.Pix.KeyType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| KEY_TYPE_UNSPECIFIED | 0 |  |
-| KEY_TYPE_CPF | 10 | CPF - Cadastro de Pessoas Físicas (Individual Taxpayer Registry) - 11 digits |
-| KEY_TYPE_CNPJ | 20 | CNPJ - Cadastro Nacional da Pessoa Jurídica (Business Tax ID) - 14 digits |
-| KEY_TYPE_EMAIL | 30 | Email address |
-| KEY_TYPE_PHONE | 40 | Phone number in international format |
-| KEY_TYPE_EVP | 50 | EVP - Random key (UUID format) |
-
-
-<a name="tzero-v1-common-PaymentDetails-PromptPay-ProxyType"></a>
-
-### PaymentDetails.PromptPay.ProxyType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| PROXY_TYPE_UNSPECIFIED | 0 |  |
-| PROXY_TYPE_MOBILE | 10 | Mobile phone number |
-| PROXY_TYPE_NATIONAL_ID | 20 | National ID number (13 digits) |
-| PROXY_TYPE_TAX_ID | 30 | Tax identification number |
-
-
-<a name="tzero-v1-common-PaymentDetails-Rtp-RtpAccountType"></a>
-
-### PaymentDetails.Rtp.RtpAccountType
-
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| RTP_ACCOUNT_TYPE_UNSPECIFIED | 0 |  |
-| RTP_ACCOUNT_TYPE_CHECKING | 10 |  |
-| RTP_ACCOUNT_TYPE_SAVINGS | 20 |  |
 
 
 <a name="tzero-v1-common-PaymentMethodType"></a>

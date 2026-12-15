@@ -9,7 +9,7 @@ draft: false
 toc: true
 ---
 
-##  Requests And Response Types
+## Types
 
 <a name="tzero-v1-common-Decimal"></a>
 

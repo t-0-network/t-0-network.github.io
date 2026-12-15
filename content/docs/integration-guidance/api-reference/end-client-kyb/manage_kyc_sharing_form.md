@@ -9,80 +9,7 @@ draft: false
 toc: true
 ---
 
-##  Requests And Response Types
-
-<a name="tzero-v1-manage-kyc_sharing-FormField"></a>
-
-### FormField
-Payout-Provider-declared custom field. Shared by KYB (main form + UBO
-sub-form) and KYC. The set of allowed types is fixed — one branch per type in `type`;
-each branch carries only the config that type needs.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| identifier | [string](../../scalar/#string) |  |
-| title | [string](../../scalar/#string) |  |
-| required | [bool](../../scalar/#bool) |  |
-| number | [FormField.Number](#tzero-v1-manage-kyc_sharing-FormField-Number) | **One of `type`.**  |
-| string | [FormField.String](#tzero-v1-manage-kyc_sharing-FormField-String) | **One of `type`.**  |
-| date | [FormField.Date](#tzero-v1-manage-kyc_sharing-FormField-Date) | **One of `type`.**  |
-| file | [FormField.File](#tzero-v1-manage-kyc_sharing-FormField-File) | **One of `type`.**  |
-| single_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
-| multi_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-Date"></a>
-
-### FormField.Date
-Date field.
-
-This message has no fields defined.
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-File"></a>
-
-### FormField.File
-File-upload field.
-
-This message has no fields defined.
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-Number"></a>
-
-### FormField.Number
-Numeric free-entry field.
-
-This message has no fields defined.
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-Select"></a>
-
-### FormField.Select
-Single- or multi-select field. At least two options — a select with one or zero choices is
-meaningless.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| options | repeated [FormField.Select.Item](#tzero-v1-manage-kyc_sharing-FormField-Select-Item) |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-Select-Item"></a>
-
-### FormField.Select.Item
-One selectable option: a stable `key` plus a display `title`.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| key | [string](../../scalar/#string) |  |
-| title | [string](../../scalar/#string) |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-FormField-String"></a>
-
-### FormField.String
-Free-text field with an optional maximum length.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| max_length | optional [uint32](../../scalar/#uint32) | Maximum character length (absent ⇒ 10000, the cap of CustomFieldValue.string). |
-
+## Types
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm"></a>
 
@@ -109,6 +36,79 @@ for what exists.
 | ----- | ---- | ----------- |
 | field | [StandardKybFieldType](../../end-client-kyb/manage_kyc_sharing_common/#tzero-v1-manage-kyc_sharing-StandardKybFieldType) |  |
 | required | [bool](../../scalar/#bool) |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-FormField"></a>
+
+### FormField
+Payout-Provider-declared custom field. Shared by KYB (main form + UBO
+sub-form) and KYC. The set of allowed types is fixed — one branch per type in `type`;
+each branch carries only the config that type needs.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| identifier | [string](../../scalar/#string) |  |
+| title | [string](../../scalar/#string) |  |
+| required | [bool](../../scalar/#bool) |  |
+| number | [FormField.Number](#tzero-v1-manage-kyc_sharing-FormField-Number) | **One of `type`.**  |
+| string | [FormField.String](#tzero-v1-manage-kyc_sharing-FormField-String) | **One of `type`.**  |
+| date | [FormField.Date](#tzero-v1-manage-kyc_sharing-FormField-Date) | **One of `type`.**  |
+| file | [FormField.File](#tzero-v1-manage-kyc_sharing-FormField-File) | **One of `type`.**  |
+| single_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
+| multi_select | [FormField.Select](#tzero-v1-manage-kyc_sharing-FormField-Select) | **One of `type`.**  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-Number"></a>
+
+### FormField.Number
+Numeric free-entry field.
+
+This message has no fields defined.
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-String"></a>
+
+### FormField.String
+Free-text field with an optional maximum length.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| max_length | optional [uint32](../../scalar/#uint32) | Maximum character length (absent ⇒ 10000, the cap of CustomFieldValue.string). |
+
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-Date"></a>
+
+### FormField.Date
+Date field.
+
+This message has no fields defined.
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-File"></a>
+
+### FormField.File
+File-upload field.
+
+This message has no fields defined.
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-Select"></a>
+
+### FormField.Select
+Single- or multi-select field. At least two options — a select with one or zero choices is
+meaningless.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| options | repeated [FormField.Select.Item](#tzero-v1-manage-kyc_sharing-FormField-Select-Item) |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-FormField-Select-Item"></a>
+
+### FormField.Select.Item
+One selectable option: a stable `key` plus a display `title`.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| key | [string](../../scalar/#string) |  |
+| title | [string](../../scalar/#string) |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KybForm-UboForm"></a>

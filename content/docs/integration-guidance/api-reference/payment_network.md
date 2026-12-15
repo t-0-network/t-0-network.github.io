@@ -348,9 +348,9 @@ agreed for it, is correct; the Payout Provider checks it against the payment dat
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| originator | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | the natural or legal person that requests payment with the Payout Requester |
-| beneficiary | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
-| payment_purpose | optional [ivms101.PaymentPurpose](../ivms_payment_purpose/#ivms101-PaymentPurpose) | Why the payment is made, and the facts that support it. Passed to the payout provider unchanged. |
+| originator | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | the natural or legal person that requests payment with the Payout Requester |
+| beneficiary | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
+| payment_purpose | optional [ivms101.PaymentPurpose](../travel-rule/payment-purpose/#ivms101-PaymentPurpose) | Why the payment is made, and the facts that support it. Passed to the payout provider unchanged. |
 
 
 </div>

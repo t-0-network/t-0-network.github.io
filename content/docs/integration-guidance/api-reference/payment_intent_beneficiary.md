@@ -74,7 +74,7 @@ Notification that funds were received from the payer by the Collection Provider.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| originator_provider | [ivms101.LegalPerson](../ivms_ivms101/#ivms101-LegalPerson) | IVMS101 legal person data of the Collection Provider's legal entity. |
+| originator_provider | [ivms101.LegalPerson](../travel-rule/person/#ivms101-LegalPerson) | IVMS101 legal person data of the Collection Provider's legal entity. |
 
 
 </div>

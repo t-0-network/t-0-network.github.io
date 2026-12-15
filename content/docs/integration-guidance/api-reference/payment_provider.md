@@ -87,10 +87,10 @@ One attribute value of the payment and the adjustment for it.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| originator | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | the natural or legal person that requests payment with the Payout Requester |
-| beneficiary | repeated [ivms101.Person](../ivms_ivms101/#ivms101-Person) | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
-| originator_provider | optional [ivms101.Person](../ivms_ivms101/#ivms101-Person) | IVMS101 travel rule data of the Payout Requester's legal entity. Taken from the originator entity in the corresponding CreatePaymentRequest. |
-| payment_purpose | optional [ivms101.PaymentPurpose](../ivms_payment_purpose/#ivms101-PaymentPurpose) | Why the payment is made, and the facts that support it, from the Payout Requester. |
+| originator | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | the natural or legal person that requests payment with the Payout Requester |
+| beneficiary | repeated [ivms101.Person](../travel-rule/person/#ivms101-Person) | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
+| originator_provider | optional [ivms101.Person](../travel-rule/person/#ivms101-Person) | IVMS101 travel rule data of the Payout Requester's legal entity. Taken from the originator entity in the corresponding CreatePaymentRequest. |
+| payment_purpose | optional [ivms101.PaymentPurpose](../travel-rule/payment-purpose/#ivms101-PaymentPurpose) | Why the payment is made, and the facts that support it, from the Payout Requester. |
 
 
 </div>
@@ -198,7 +198,7 @@ Idempotency: `IDEMPOTENT`
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| beneficiary_provider | [ivms101.Person](../ivms_ivms101/#ivms101-Person) |  |
+| beneficiary_provider | [ivms101.Person](../travel-rule/person/#ivms101-Person) |  |
 
 
 <a name="tzero-v1-payment-UpdatePaymentRequest-Failed"></a><a name="tzero-v1-payment-ProviderService-UpdatePayment--tzero-v1-payment-UpdatePaymentRequest-Failed"></a>

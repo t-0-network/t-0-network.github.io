@@ -7,35 +7,39 @@ date: "2025-06-16T12:09:09+02:00"
 lastmod: "2025-06-16T12:09:09+02:00"
 draft: false
 toc: true
+%%ALIASES%%
 ---
 {{- /*
   Page layout:
-  - A file with services: per service a method table, then a section per method
+  - A page with services: per service a method table, then a section per method
     (div.api-method) with its request and response, each in a box (div.api-message).
-    Each box expands the message and enum types of this file that the request or
+    Each box expands the message and enum types of this page that the request or
     response reaches, depth first in field order. The styles for these classes
     live in assets/docs/scss/custom/components/_api-reference.scss.
-    "Other types" lists the types of this file that no method reaches.
-  - A file without services: a flat list of its messages and enums.
+    "Other types" lists the types that no method reaches.
+  - A page without services: its messages and enums under "Types".
+  Both lists start from the types that no other type of the page uses. The types
+  that a message uses follow it, depth first in field order.
   The legacy anchor of a type (<a name="pkg-Type">) goes on its first appearance
   on the page only. Each copy inside a method also gets "<method anchor>--<type anchor>",
   and links inside the method section point to that copy.
 */ -}}
 
-{{- /* Index every message and enum of every file by full name. */ -}}
+{{- /* The proto files of this page, and an index of the messages and enums of all files by full name. */ -}}
+{{- $active := splitList " " "%%ACTIVE_FILES%%" -}}
 {{- $types := dict -}}
 {{- range $f := .Files -}}
   {{- $fa := $f.Name | anchor -}}
-  {{- $local := eq $f.Name "%%ACTIVE_FILE%%" -}}
+  {{- $local := has $f.Name $active -}}
   {{- range $f.Messages -}}{{- $_ := set $types .FullName (dict "kind" "message" "obj" . "fa" $fa "local" $local) -}}{{- end -}}
   {{- range $f.Enums -}}{{- $_ := set $types .FullName (dict "kind" "enum" "obj" . "fa" $fa "local" $local) -}}{{- end -}}
 {{- end -}}
 {{- $anchored := dict -}}
 
-{{- range .Files -}}{{- if eq .Name "%%ACTIVE_FILE%%" -}}
-{{- if .HasServices -}}
-
+{{- $hasServices := false -}}
+{{- range .Files -}}{{- if has .Name $active -}}
 {{- range $s := .Services }}
+{{- $hasServices = true }}
 
 <a name="{{$s.FullName | anchor}}"></a>
 
@@ -69,32 +73,38 @@ Idempotency: `{{.}}`
 {{- end -}}
 {{- end -}}
 
-{{- /* Types of this file that no method reaches keep their anchors here. */ -}}
-{{- $other := false -}}
-{{- range .Messages -}}{{- if not (hasKey $anchored .FullName) -}}{{- $other = true -}}{{- end -}}{{- end -}}
-{{- range .Enums -}}{{- if not (hasKey $anchored .FullName) -}}{{- $other = true -}}{{- end -}}{{- end -}}
-{{- if $other }}
-
-## Other types
-{{- range .Messages -}}{{- if not (hasKey $anchored .FullName) -}}
-{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
 {{- end -}}{{- end -}}
-{{- range .Enums -}}{{- if not (hasKey $anchored .FullName) -}}
-{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
+
+{{- /* The types that no method shows: all types on a page without services. Messages go before enums. */ -}}
+{{- $rest := list -}}
+{{- range .Files -}}{{- if has .Name $active -}}
+{{- range .Messages -}}{{- if not (hasKey $anchored .FullName) -}}{{- $rest = append $rest .FullName -}}{{- end -}}{{- end -}}
 {{- end -}}{{- end -}}
-{{- end -}}
+{{- range .Files -}}{{- if has .Name $active -}}
+{{- range .Enums -}}{{- if not (hasKey $anchored .FullName) -}}{{- $rest = append $rest .FullName -}}{{- end -}}{{- end -}}
+{{- end -}}{{- end -}}
 
-{{- else }}
+{{- /* Roots first: the types that no other type uses. The others follow, because a cycle has no root. */ -}}
+{{- $used := dict -}}
+{{- range $name := $rest -}}
+{{- $t := index $types $name -}}
+{{- if eq $t.kind "message" -}}
+{{- range $t.obj.Fields -}}{{- if ne .FullType $name -}}{{- $_ := set $used .FullType true -}}{{- end -}}{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- $sorted := list -}}
+{{- range $rest -}}{{- if not (hasKey $used .) -}}{{- $sorted = append $sorted . -}}{{- end -}}{{- end -}}
+{{- range $rest -}}{{- if hasKey $used . -}}{{- $sorted = append $sorted . -}}{{- end -}}{{- end -}}
 
-##  Requests And Response Types
-{{- range .Messages -}}
-{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
+{{- if $sorted }}
+
+## {{ternary "Other types" "Types" $hasServices}}
+{{- $seen := dict -}}
+{{- range $name, $_ := $anchored -}}{{- $_ := set $seen $name true -}}{{- end -}}
+{{- range $sorted -}}
+{{- template "type" (dict "types" $types "seen" $seen "anchored" $anchored "method" "" "ft" . "h" "###" "ch" "###" "prefix" "") -}}
 {{- end -}}
-{{- range .Enums -}}
-{{- template "type" (dict "types" $types "seen" (dict) "anchored" $anchored "method" "" "ft" .FullName "h" "###" "ch" "###" "prefix" "" "recurse" false) -}}
-{{- end -}}
-{{- end -}}
-{{- end -}}{{- end }}
+{{- end }}
 
 {{- /* " (client stream)", " (server stream)" or " (bidirectional stream)" for a method. */ -}}
 {{- define "streaming" -}}
@@ -106,8 +116,8 @@ Idempotency: `{{.}}`
 
 {{- /*
   Link to a type. ctx: types, method, ft (full type), lt (long type).
-  A type of this file links to its copy in the method section, or to its
-  legacy anchor outside a method. A type of another file links to that page
+  A type of this page links to its copy in the method section, or to its
+  legacy anchor outside a method. A type of another page links to that page
   (%%FILEREF%%), and anything else to the scalar page (%%SCALAR%%).
 */ -}}
 {{- define "typelink" -}}
@@ -124,7 +134,7 @@ Idempotency: `{{.}}`
   Request or response of a method, in a box (class api-request or api-response).
   ctx: types, seen, anchored, method, role ("request" or "response"), ft, lt,
   prefix ("stream " for a streaming side).
-  Expands a type of this file that the method has not shown yet; otherwise
+  Expands a type of this page that the method has not shown yet; otherwise
   prints a heading with a link.
 */ -}}
 {{- define "root" }}
@@ -134,7 +144,7 @@ Idempotency: `{{.}}`
 {{- $expand := false -}}
 {{- if $t -}}{{- if $t.local -}}{{- if not (hasKey .seen .ft) -}}{{- $expand = true -}}{{- end -}}{{- end -}}{{- end -}}
 {{- if $expand -}}
-{{- template "type" (dict "types" .types "seen" .seen "anchored" .anchored "method" .method "ft" .ft "h" "####" "ch" "#####" "prefix" .prefix "recurse" true) -}}
+{{- template "type" (dict "types" .types "seen" .seen "anchored" .anchored "method" .method "ft" .ft "h" "####" "ch" "#####" "prefix" .prefix) -}}
 {{- else }}
 
 #### {{.prefix}}{{template "typelink" .}}
@@ -145,8 +155,10 @@ Idempotency: `{{.}}`
 
 {{- /*
   A message or enum block. ctx: types, seen, anchored, method, ft, h (heading),
-  ch (heading of nested types), prefix, recurse.
-  With recurse, the types of this file that its fields use follow it, depth first.
+  ch (heading of nested types), prefix.
+  The types of this page that its fields use follow it, depth first.
+  A prefix changes the heading id that Hugo makes, so the first such heading
+  sets the id of the plain type name.
 */ -}}
 {{- define "type" -}}
 {{- $c := . -}}
@@ -154,11 +166,13 @@ Idempotency: `{{.}}`
 {{- $_ := set $c.seen $c.ft true -}}
 {{- $t := index $c.types $c.ft -}}
 {{- $o := $t.obj -}}
-{{- $a := $c.ft | anchor }}
+{{- $a := $c.ft | anchor -}}
+{{- $first := not (hasKey $c.anchored $c.ft) -}}
+{{- $_ := set $c.anchored $c.ft true }}
 
-{{if not (hasKey $c.anchored $c.ft)}}{{$_ := set $c.anchored $c.ft true}}<a name="{{$a}}"></a>{{end}}{{if $c.method}}<a name="{{$c.method}}--{{$a}}"></a>{{end}}
+{{if $first}}<a name="{{$a}}"></a>{{end}}{{if $c.method}}<a name="{{$c.method}}--{{$a}}"></a>{{end}}
 
-{{$c.h}} {{$c.prefix}}{{$o.LongName}}
+{{$c.h}} {{$c.prefix}}{{$o.LongName}}{{if and $c.prefix $first}} {#{{$o.LongName | lower | replace "." ""}}}{{end}}
 {{$o.Description}}
 
 {{if eq $t.kind "enum" -}}
@@ -176,14 +190,14 @@ This message has no fields defined.
 | {{.Name}} | {{.LongType}} | {{.ContainingLongType}} | {{.Number}} | {{.Description | replace "\n" " "}}{{if .DefaultValue}} Default: {{.DefaultValue}}{{end}} |
 {{end -}}
 {{- end }}{{end -}}
-{{- if $c.recurse -}}{{- if eq $t.kind "message" -}}
+{{- if eq $t.kind "message" -}}
 {{- range $o.Fields -}}
 {{- $ct := index $c.types .FullType -}}
 {{- if $ct -}}{{- if $ct.local -}}
-{{- template "type" (dict "types" $c.types "seen" $c.seen "anchored" $c.anchored "method" $c.method "ft" .FullType "h" $c.ch "ch" $c.ch "prefix" "" "recurse" true) -}}
+{{- template "type" (dict "types" $c.types "seen" $c.seen "anchored" $c.anchored "method" $c.method "ft" .FullType "h" $c.ch "ch" $c.ch "prefix" "") -}}
 {{- end -}}{{- end -}}
 {{- end -}}
-{{- end -}}{{- end -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 

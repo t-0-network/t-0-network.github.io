@@ -9,57 +9,7 @@ draft: false
 toc: true
 ---
 
-##  Requests And Response Types
-
-<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue"></a>
-
-### CustomFieldValue
-Submission value for a Payout-Provider-declared custom field — the filled-in
-counterpart of FormField. Reused by KYB (main + UBO) and KYC
-submissions. Typed by the field's declared FormField type; the server checks
-the value arm matches the definition.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| identifier | [string](../../scalar/#string) | References the custom field by its FormField.identifier. |
-| string | [string](../../scalar/#string) | **One of `value`.** At most FormField.String.max_length characters, and never more than 10000. |
-| date | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | **One of `value`.** Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
-| number | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | **One of `value`.** A custom number has no range or sign check and may be negative. |
-| single_select | [CustomFieldValue.SingleSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect) | **One of `value`.** no validation: the chosen key is validated by SingleSelect's own rules and checked against the form's declared options server-side. |
-| multi_select | [CustomFieldValue.MultiSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect) | **One of `value`.** no validation: the chosen keys are validated by MultiSelect's own rules and checked against the form's declared options server-side. |
-| file | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | **One of `value`.** no validation: the file reference is validated server-side against the requester's uploaded-file set; FileValue.file_id carries its own gt:0 constraint. |
-
-
-<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect"></a>
-
-### CustomFieldValue.MultiSelect
-Chosen option keys from the FormField's Select.options (multi-select).
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| keys | repeated [string](../../scalar/#string) |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect"></a>
-
-### CustomFieldValue.SingleSelect
-The one chosen option key from the FormField's Select.options (single-select).
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| key | [string](../../scalar/#string) |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-FileValue"></a>
-
-### FileValue
-A reference to an already-uploaded file (KycFileService.UploadFile), by its stable id. File field values
-carry only this reference; the bytes are uploaded out of band. Shared by standard and custom file fields.
-
-| Field | Type | Description |
-| ----- | ---- | ----------- |
-| file_id | [int64](../../scalar/#int64) |  |
-
+## Types
 
 <a name="tzero-v1-manage-kyc_sharing-KybApplicant"></a>
 
@@ -107,6 +57,134 @@ An empty value on a field without `optional` counts as unset.
 | custom_fields | repeated [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | Zero or more provider-declared custom main-form fields, each identifier at most once. |
 
 
+<a name="tzero-v1-manage-kyc_sharing-KybIndustry"></a>
+
+### KybIndustry
+Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_INDUSTRY.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| KYB_INDUSTRY_UNSPECIFIED | 0 |  |
+| KYB_INDUSTRY_AGRICULTURE | 10 |  |
+| KYB_INDUSTRY_MINING_AND_ENERGY | 20 |  |
+| KYB_INDUSTRY_CONSTRUCTION | 30 |  |
+| KYB_INDUSTRY_MANUFACTURING | 40 |  |
+| KYB_INDUSTRY_UTILITIES | 50 |  |
+| KYB_INDUSTRY_WHOLESALE_AND_RETAIL_TRADE | 60 |  |
+| KYB_INDUSTRY_TRANSPORTATION_AND_LOGISTICS | 70 |  |
+| KYB_INDUSTRY_INFORMATION_AND_TECHNOLOGY | 80 |  |
+| KYB_INDUSTRY_TELECOMMUNICATIONS_AND_MEDIA | 90 |  |
+| KYB_INDUSTRY_FINANCIAL_SERVICES | 100 |  |
+| KYB_INDUSTRY_REAL_ESTATE | 110 |  |
+| KYB_INDUSTRY_PROFESSIONAL_SERVICES | 120 |  |
+| KYB_INDUSTRY_HEALTHCARE | 130 |  |
+| KYB_INDUSTRY_EDUCATION | 140 |  |
+| KYB_INDUSTRY_HOSPITALITY_AND_FOOD_SERVICES | 150 |  |
+| KYB_INDUSTRY_ARTS_AND_ENTERTAINMENT | 160 |  |
+| KYB_INDUSTRY_GOVERNMENT_AND_PUBLIC_SECTOR | 170 |  |
+| KYB_INDUSTRY_NON_PROFIT | 180 |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-FileValue"></a>
+
+### FileValue
+A reference to an already-uploaded file (KycFileService.UploadFile), by its stable id. File field values
+carry only this reference; the bytes are uploaded out of band. Shared by standard and custom file fields.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| file_id | [int64](../../scalar/#int64) |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-KybBusinessType"></a>
+
+### KybBusinessType
+Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_TYPE.
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| KYB_BUSINESS_TYPE_UNSPECIFIED | 0 |  |
+| KYB_BUSINESS_TYPE_SOLE_PROPRIETORSHIP | 10 |  |
+| KYB_BUSINESS_TYPE_PARTNERSHIP | 20 |  |
+| KYB_BUSINESS_TYPE_PRIVATE_LIMITED_COMPANY | 30 |  |
+| KYB_BUSINESS_TYPE_PUBLIC_LIMITED_COMPANY | 40 |  |
+| KYB_BUSINESS_TYPE_COOPERATIVE | 50 |  |
+| KYB_BUSINESS_TYPE_NON_PROFIT_ORGANIZATION | 60 |  |
+| KYB_BUSINESS_TYPE_TRUST | 70 |  |
+| KYB_BUSINESS_TYPE_FOUNDATION | 80 |  |
+| KYB_BUSINESS_TYPE_GOVERNMENT_ENTITY | 90 |  |
+| KYB_BUSINESS_TYPE_BRANCH_OR_REPRESENTATIVE_OFFICE | 100 |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-KybHighRiskActivity"></a>
+
+### KybHighRiskActivity
+Closed value set for STANDARD_KYB_FIELD_TYPE_HIGH_RISK_ACTIVITIES (multi-select).
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| KYB_HIGH_RISK_ACTIVITY_UNSPECIFIED | 0 |  |
+| KYB_HIGH_RISK_ACTIVITY_TRANSMITS_OR_HOLDS_CUSTOMER_FUNDS | 10 |  |
+| KYB_HIGH_RISK_ACTIVITY_CURRENCY_EXCHANGE | 20 |  |
+| KYB_HIGH_RISK_ACTIVITY_REMITTANCE_SERVICES | 30 |  |
+| KYB_HIGH_RISK_ACTIVITY_PAYMENT_PROCESSING | 40 |  |
+| KYB_HIGH_RISK_ACTIVITY_GAMBLING_AND_GAMING | 50 |  |
+| KYB_HIGH_RISK_ACTIVITY_CANNABIS_AND_REGULATED_SUBSTANCES | 60 |  |
+| KYB_HIGH_RISK_ACTIVITY_ADULT_ENTERTAINMENT | 70 |  |
+| KYB_HIGH_RISK_ACTIVITY_PRECIOUS_METALS_AND_STONES_DEALERS | 80 |  |
+| KYB_HIGH_RISK_ACTIVITY_ART_AND_ANTIQUITIES_DEALERS | 90 |  |
+| KYB_HIGH_RISK_ACTIVITY_ARMS_AND_DEFENSE | 100 |  |
+| KYB_HIGH_RISK_ACTIVITY_PAWNSHOPS | 110 |  |
+| KYB_HIGH_RISK_ACTIVITY_HIGH_VALUE_REAL_ESTATE | 120 |  |
+| KYB_HIGH_RISK_ACTIVITY_PRIVATE_BANKING_AND_WEALTH_MANAGEMENT | 130 |  |
+| KYB_HIGH_RISK_ACTIVITY_TRUST_AND_COMPANY_SERVICE_PROVIDERS | 140 |  |
+| KYB_HIGH_RISK_ACTIVITY_CASH_INTENSIVE_BUSINESSES | 150 |  |
+| KYB_HIGH_RISK_ACTIVITY_CHARITIES_AND_NGOS | 160 |  |
+| KYB_HIGH_RISK_ACTIVITY_PHARMACEUTICALS_AND_CONTROLLED_SUBSTANCES | 170 |  |
+| KYB_HIGH_RISK_ACTIVITY_TOBACCO_AND_ALCOHOL | 180 |  |
+| KYB_HIGH_RISK_ACTIVITY_SHIPPING_AND_IMPORT_EXPORT | 190 |  |
+| KYB_HIGH_RISK_ACTIVITY_NONE_OF_THE_ABOVE | 200 |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue"></a>
+
+### CustomFieldValue
+Submission value for a Payout-Provider-declared custom field — the filled-in
+counterpart of FormField. Reused by KYB (main + UBO) and KYC
+submissions. Typed by the field's declared FormField type; the server checks
+the value arm matches the definition.
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| identifier | [string](../../scalar/#string) | References the custom field by its FormField.identifier. |
+| string | [string](../../scalar/#string) | **One of `value`.** At most FormField.String.max_length characters, and never more than 10000. |
+| date | [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | **One of `value`.** Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
+| number | [tzero.v1.common.Decimal](../../common_common/#tzero-v1-common-Decimal) | **One of `value`.** A custom number has no range or sign check and may be negative. |
+| single_select | [CustomFieldValue.SingleSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect) | **One of `value`.** no validation: the chosen key is validated by SingleSelect's own rules and checked against the form's declared options server-side. |
+| multi_select | [CustomFieldValue.MultiSelect](#tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect) | **One of `value`.** no validation: the chosen keys are validated by MultiSelect's own rules and checked against the form's declared options server-side. |
+| file | [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | **One of `value`.** no validation: the file reference is validated server-side against the requester's uploaded-file set; FileValue.file_id carries its own gt:0 constraint. |
+
+
+<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-SingleSelect"></a>
+
+### CustomFieldValue.SingleSelect
+The one chosen option key from the FormField's Select.options (single-select).
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| key | [string](../../scalar/#string) |  |
+
+
+<a name="tzero-v1-manage-kyc_sharing-CustomFieldValue-MultiSelect"></a>
+
+### CustomFieldValue.MultiSelect
+Chosen option keys from the FormField's Select.options (multi-select).
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| keys | repeated [string](../../scalar/#string) |  |
+
+
 <a name="tzero-v1-manage-kyc_sharing-KybUbo"></a>
 
 ### KybUbo
@@ -135,6 +213,19 @@ request's `ubos` list is the full ordered set, and the response echoes them in t
 | relationship_established_at | optional [google.protobuf.Timestamp](../../scalar/#google-protobuf-Timestamp) | Calendar date as midnight UTC; a value with a time of day is rejected; a fraction of a second is dropped. |
 | proof_of_address | optional [FileValue](#tzero-v1-manage-kyc_sharing-FileValue) | no validation: the reference is validated by FileValue's own rules. |
 | custom_fields | repeated [CustomFieldValue](#tzero-v1-manage-kyc_sharing-CustomFieldValue) | Zero or more provider-declared custom UBO sub-form fields, each identifier at most once. |
+
+
+<a name="tzero-v1-manage-kyc_sharing-KybUboRole"></a>
+
+### KybUboRole
+Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
+
+| Name | Number | Description |
+| ---- | ------ | ----------- |
+| KYB_UBO_ROLE_UNSPECIFIED | 0 |  |
+| KYB_UBO_ROLE_UBO | 10 |  |
+| KYB_UBO_ROLE_DIRECTOR | 20 |  |
+| KYB_UBO_ROLE_REPRESENTATIVE | 30 |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-KycApplicant"></a>
@@ -212,97 +303,6 @@ Which applicant form a list call selects: KYB (company) or KYC (private person).
 | FORM_TYPE_UNSPECIFIED | 0 |  |
 | FORM_TYPE_KYB | 10 |  |
 | FORM_TYPE_KYC | 20 |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-KybBusinessType"></a>
-
-### KybBusinessType
-Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_TYPE.
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| KYB_BUSINESS_TYPE_UNSPECIFIED | 0 |  |
-| KYB_BUSINESS_TYPE_SOLE_PROPRIETORSHIP | 10 |  |
-| KYB_BUSINESS_TYPE_PARTNERSHIP | 20 |  |
-| KYB_BUSINESS_TYPE_PRIVATE_LIMITED_COMPANY | 30 |  |
-| KYB_BUSINESS_TYPE_PUBLIC_LIMITED_COMPANY | 40 |  |
-| KYB_BUSINESS_TYPE_COOPERATIVE | 50 |  |
-| KYB_BUSINESS_TYPE_NON_PROFIT_ORGANIZATION | 60 |  |
-| KYB_BUSINESS_TYPE_TRUST | 70 |  |
-| KYB_BUSINESS_TYPE_FOUNDATION | 80 |  |
-| KYB_BUSINESS_TYPE_GOVERNMENT_ENTITY | 90 |  |
-| KYB_BUSINESS_TYPE_BRANCH_OR_REPRESENTATIVE_OFFICE | 100 |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-KybHighRiskActivity"></a>
-
-### KybHighRiskActivity
-Closed value set for STANDARD_KYB_FIELD_TYPE_HIGH_RISK_ACTIVITIES (multi-select).
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| KYB_HIGH_RISK_ACTIVITY_UNSPECIFIED | 0 |  |
-| KYB_HIGH_RISK_ACTIVITY_TRANSMITS_OR_HOLDS_CUSTOMER_FUNDS | 10 |  |
-| KYB_HIGH_RISK_ACTIVITY_CURRENCY_EXCHANGE | 20 |  |
-| KYB_HIGH_RISK_ACTIVITY_REMITTANCE_SERVICES | 30 |  |
-| KYB_HIGH_RISK_ACTIVITY_PAYMENT_PROCESSING | 40 |  |
-| KYB_HIGH_RISK_ACTIVITY_GAMBLING_AND_GAMING | 50 |  |
-| KYB_HIGH_RISK_ACTIVITY_CANNABIS_AND_REGULATED_SUBSTANCES | 60 |  |
-| KYB_HIGH_RISK_ACTIVITY_ADULT_ENTERTAINMENT | 70 |  |
-| KYB_HIGH_RISK_ACTIVITY_PRECIOUS_METALS_AND_STONES_DEALERS | 80 |  |
-| KYB_HIGH_RISK_ACTIVITY_ART_AND_ANTIQUITIES_DEALERS | 90 |  |
-| KYB_HIGH_RISK_ACTIVITY_ARMS_AND_DEFENSE | 100 |  |
-| KYB_HIGH_RISK_ACTIVITY_PAWNSHOPS | 110 |  |
-| KYB_HIGH_RISK_ACTIVITY_HIGH_VALUE_REAL_ESTATE | 120 |  |
-| KYB_HIGH_RISK_ACTIVITY_PRIVATE_BANKING_AND_WEALTH_MANAGEMENT | 130 |  |
-| KYB_HIGH_RISK_ACTIVITY_TRUST_AND_COMPANY_SERVICE_PROVIDERS | 140 |  |
-| KYB_HIGH_RISK_ACTIVITY_CASH_INTENSIVE_BUSINESSES | 150 |  |
-| KYB_HIGH_RISK_ACTIVITY_CHARITIES_AND_NGOS | 160 |  |
-| KYB_HIGH_RISK_ACTIVITY_PHARMACEUTICALS_AND_CONTROLLED_SUBSTANCES | 170 |  |
-| KYB_HIGH_RISK_ACTIVITY_TOBACCO_AND_ALCOHOL | 180 |  |
-| KYB_HIGH_RISK_ACTIVITY_SHIPPING_AND_IMPORT_EXPORT | 190 |  |
-| KYB_HIGH_RISK_ACTIVITY_NONE_OF_THE_ABOVE | 200 |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-KybIndustry"></a>
-
-### KybIndustry
-Closed value set for STANDARD_KYB_FIELD_TYPE_BUSINESS_INDUSTRY.
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| KYB_INDUSTRY_UNSPECIFIED | 0 |  |
-| KYB_INDUSTRY_AGRICULTURE | 10 |  |
-| KYB_INDUSTRY_MINING_AND_ENERGY | 20 |  |
-| KYB_INDUSTRY_CONSTRUCTION | 30 |  |
-| KYB_INDUSTRY_MANUFACTURING | 40 |  |
-| KYB_INDUSTRY_UTILITIES | 50 |  |
-| KYB_INDUSTRY_WHOLESALE_AND_RETAIL_TRADE | 60 |  |
-| KYB_INDUSTRY_TRANSPORTATION_AND_LOGISTICS | 70 |  |
-| KYB_INDUSTRY_INFORMATION_AND_TECHNOLOGY | 80 |  |
-| KYB_INDUSTRY_TELECOMMUNICATIONS_AND_MEDIA | 90 |  |
-| KYB_INDUSTRY_FINANCIAL_SERVICES | 100 |  |
-| KYB_INDUSTRY_REAL_ESTATE | 110 |  |
-| KYB_INDUSTRY_PROFESSIONAL_SERVICES | 120 |  |
-| KYB_INDUSTRY_HEALTHCARE | 130 |  |
-| KYB_INDUSTRY_EDUCATION | 140 |  |
-| KYB_INDUSTRY_HOSPITALITY_AND_FOOD_SERVICES | 150 |  |
-| KYB_INDUSTRY_ARTS_AND_ENTERTAINMENT | 160 |  |
-| KYB_INDUSTRY_GOVERNMENT_AND_PUBLIC_SECTOR | 170 |  |
-| KYB_INDUSTRY_NON_PROFIT | 180 |  |
-
-
-<a name="tzero-v1-manage-kyc_sharing-KybUboRole"></a>
-
-### KybUboRole
-Closed value set for STANDARD_UBO_FIELD_TYPE_ROLES (multi-select).
-
-| Name | Number | Description |
-| ---- | ------ | ----------- |
-| KYB_UBO_ROLE_UNSPECIFIED | 0 |  |
-| KYB_UBO_ROLE_UBO | 10 |  |
-| KYB_UBO_ROLE_DIRECTOR | 20 |  |
-| KYB_UBO_ROLE_REPRESENTATIVE | 30 |  |
 
 
 <a name="tzero-v1-manage-kyc_sharing-StandardKybFieldType"></a>
