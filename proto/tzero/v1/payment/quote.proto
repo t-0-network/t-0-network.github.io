@@ -15,10 +15,10 @@ import "buf/validate/validate.proto";
 service QuoteService {
   /** Lists the active pay-out quotes the caller can transact against, grouped by currency, then
    * payment method: for each, the payout providers it holds a credit line with, the caller's
-   * balance with each, and the tiered rate bands for each, at the attribute values agreed for the
-   * caller, else each payout provider's own default. With an amount, it prices the amount on every
-   * payment method of its currency, all from the same quote data, as GetQuote prices it on one, and a
-   * listed quote_id serves CreatePayment as one from GetQuote does; without one, the bands are indicative. */
+   * balance with each, and the tiered rate bands for each, at the payout provider's own default
+   * attribute values. With an amount, it prices the amount on every payment method of its currency,
+   * all from the same quote data, as GetQuote prices it on one, and a listed quote_id serves
+   * CreatePayment as one from GetQuote does; without one, the bands are indicative. */
   rpc GetQuotes(GetQuotesRequest) returns (GetQuotesResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
     option (tzero.v1.common.timeout) = {seconds: 30};
@@ -51,7 +51,7 @@ message GetQuotesRequest {
       }
     ];
 
-    /** Attribute values the rates are adjusted for, each over the value agreed for the caller. */
+    /** Attribute values the rates are adjusted for. */
     PaymentAttributes attributes = 30;
   }
 }
