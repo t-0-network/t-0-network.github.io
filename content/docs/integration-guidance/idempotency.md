@@ -53,6 +53,11 @@ Every network method declares one of two idempotency levels:
 
 **IDEMPOTENT** — The request changes state (creates a payment, initiates a payout). Your system must deduplicate based on the business identifier in the request body. Retrying produces the same outcome as the original call.
 
+For two methods, `payment_id` alone does not identify a repeat:
+
+- `ApprovePaymentQuotes`: the network can repeat the call for the same payment with a different quote, rate and amounts. Answer each call from the values it carries, not with an earlier answer.
+- `UpdatePayment`: one payment gets several updates, for example `Accepted` and later `Confirmed`. Process each result once.
+
 **NO_SIDE_EFFECTS** — The request is read-only (fetching a quote, checking payment status). No deduplication is needed. These methods are safe for aggressive retry policies and caching strategies.
 
 ## What This Means for Your Integration

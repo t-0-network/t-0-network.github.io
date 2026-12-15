@@ -79,7 +79,7 @@ sequenceDiagram
 
 ## What you see
 
-`GetQuote` returns the final rate and amounts. `CreatePayment` returns the final amounts, and `UpdatePayment` with `Accepted` carries the final rate. You do not see the provider's rate or its table.
+`GetQuote` returns the rate and amounts of each quote. `CreatePayment` returns the amounts of the payment, and a manual AML approval can change them. `UpdatePayment` with `Accepted` carries the final rate and amounts. You do not see the provider's rate or its table.
 
 ## Reference
 
