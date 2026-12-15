@@ -30,9 +30,14 @@ Publishes quotes and creates pay-out payments. Every method is safe to retry.
 <a name="tzero-v1-payment-NetworkService-UpdateQuote"></a>
 
 ### UpdateQuote
-Publishes pay-out quotes. Each request is a full snapshot: a quote left out is deleted.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Publishes pay-out quotes. Each request is a full snapshot: a quote left out is deleted.
 
 <div class="api-message api-request">
 
@@ -105,9 +110,14 @@ This message has no fields defined.
 <a name="tzero-v1-payment-NetworkService-GetQuote"></a>
 
 ### GetQuote
-Returns the best pay-out quote for an amount. A quote whose credit line cannot cover the amount is not picked.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Returns the best pay-out quote for an amount. A quote whose credit line cannot cover the amount is not picked.
 
 <div class="api-message api-request">
 
@@ -281,10 +291,15 @@ CCP for a request with ccp_id. All amounts are in USD (settlement currency).
 <a name="tzero-v1-payment-NetworkService-CreatePayment"></a>
 
 ### CreatePayment
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Creates a pay-out payment. With quote_id, the payment uses that quote from GetQuote;
 without it, the best quote is picked, as GetQuote does.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -444,9 +459,14 @@ Why no quote serves a request that fails with REASON_QUOTE_NOT_FOUND.
 <a name="tzero-v1-payment-NetworkService-ConfirmPayout"></a>
 
 ### ConfirmPayout
-**Deprecated.** Reports that a payout is complete. Deprecated: use FinalizePayout.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+**Deprecated.** Reports that a payout is complete. Deprecated: use FinalizePayout.
 
 <div class="api-message api-request">
 
@@ -482,10 +502,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-NetworkService-ReportPayoutSent"></a>
 
 ### ReportPayoutSent
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Reports that the pay-out was sent to the payment rail, with the rail's receipt when there is one. The call is
 not final: the pay-out can still fail, so report its result with FinalizePayout.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -520,9 +545,14 @@ This message has no fields defined.
 <a name="tzero-v1-payment-NetworkService-FinalizePayout"></a>
 
 ### FinalizePayout
-Reports the final result of a payout: success with an optional receipt, or failure with a reason.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Reports the final result of a payout: success with an optional receipt, or failure with a reason.
 
 <div class="api-message api-request">
 
@@ -578,10 +608,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-NetworkService-CompleteManualAmlCheck"></a>
 
 ### CompleteManualAmlCheck
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Reports the result of a manual AML check on a payment.
 Pay out only after an `Approved` response, at the amounts it carries: an approval can still get `Rejected`.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

@@ -34,6 +34,7 @@ Payout-Requester-facing applicant RPCs: create an applicant, read its form pre-f
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-CreateRequesterKybApplicant"></a>
 
 ### CreateRequesterKybApplicant
+
 Initiates a KYB applicant by binding a fresh draft to the payout provider's current form version. A repeat call for an already-created applicant returns AlreadyExists, and FailedPrecondition when the provider has no published KYB form.
 
 <div class="api-message api-request">
@@ -73,9 +74,14 @@ The bound form version and lifecycle state of the freshly created applicant.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-GetRequesterKybApplicant"></a>
 
 ### GetRequesterKybApplicant
-Returns the KYB form at the version the applicant is bound to plus their stored values, for editing. Read-only: FailedPrecondition when the applicant does not exist — create it first — and InvalidArgument when the `client_id` has a KYC applicant.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Returns the KYB form at the version the applicant is bound to plus their stored values, for editing. Read-only: FailedPrecondition when the applicant does not exist — create it first — and InvalidArgument when the `client_id` has a KYC applicant.
 
 <div class="api-message api-request">
 
@@ -119,6 +125,7 @@ The KYB form at the version the applicant is bound to plus the applicant's store
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-CreateRequesterKycApplicant"></a>
 
 ### CreateRequesterKycApplicant
+
 Initiates a KYC applicant by binding a fresh draft to the payout provider's current form version. A repeat call for an already-created applicant returns AlreadyExists, and FailedPrecondition when the provider has no published KYC form.
 
 <div class="api-message api-request">
@@ -158,9 +165,14 @@ The bound form version and lifecycle state of the freshly created applicant.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-GetRequesterKycApplicant"></a>
 
 ### GetRequesterKycApplicant
-Returns the KYC form at the version the applicant is bound to plus their stored values, for editing. Read-only: FailedPrecondition when the applicant does not exist — create it first — and InvalidArgument when the `client_id` has a KYB applicant.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Returns the KYC form at the version the applicant is bound to plus their stored values, for editing. Read-only: FailedPrecondition when the applicant does not exist — create it first — and InvalidArgument when the `client_id` has a KYB applicant.
 
 <div class="api-message api-request">
 
@@ -203,9 +215,14 @@ The KYC form at the version the applicant is bound to plus the applicant's store
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-ListRequesterApplicants"></a>
 
 ### ListRequesterApplicants
-Lists the calling Payout Requester's own applicants, optionally filtered by form type (KYB or KYC), Payout Provider, and/or lifecycle state. Paged: one page per call (default size 10), with `page_info.has_next` telling the caller whether to ask for the next one.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Lists the calling Payout Requester's own applicants, optionally filtered by form type (KYB or KYC), Payout Provider, and/or lifecycle state. Paged: one page per call (default size 10), with `page_info.has_next` telling the caller whether to ask for the next one.
 
 <div class="api-message api-request">
 
@@ -261,9 +278,14 @@ One applicant in the Payout Requester's listing: the target Payout Provider, the
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-ListProviderForms"></a>
 
 ### ListProviderForms
-Lists the Payout Providers the calling Payout Requester has mutual granted consent with, each with the FormType values the provider has published. Only providers with at least one published KYB or KYC form appear.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Lists the Payout Providers the calling Payout Requester has mutual granted consent with, each with the FormType values the provider has published. Only providers with at least one published KYB or KYC form appear.
 
 <div class="api-message api-request">
 
@@ -309,9 +331,14 @@ One consented Payout Provider: its id, display name, and the form types it has p
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-SaveKybApplicant"></a>
 
 ### SaveKybApplicant
-Stores the applicant's KYB values against the form version the client is bound to (the provider's current version on the first save), echoing the stored values for the edit UI. While the applicant is rejected, the values must fill every field its form requires; to save partial progress, withdraw it to draft first.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Stores the applicant's KYB values against the form version the client is bound to (the provider's current version on the first save), echoing the stored values for the edit UI. While the applicant is rejected, the values must fill every field its form requires; to save partial progress, withdraw it to draft first.
 
 <div class="api-message api-request">
 
@@ -357,9 +384,14 @@ Stored values echoed back with the payout provider's form definition and the bou
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-SaveKycApplicant"></a>
 
 ### SaveKycApplicant
-Stores the applicant's KYC values against the form version the client is bound to (the provider's current version on the first save). While the applicant is rejected, the values must fill every field its form requires; to save partial progress, withdraw it to draft first.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Stores the applicant's KYC values against the form version the client is bound to (the provider's current version on the first save). While the applicant is rejected, the values must fill every field its form requires; to save partial progress, withdraw it to draft first.
 
 <div class="api-message api-request">
 
@@ -402,10 +434,15 @@ Stored KYC values echoed back with the payout provider's form definition and the
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-SubmitApplicant"></a>
 
 ### SubmitApplicant
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Submits a draft Applicant — or resubmits a rejected one — for review, moving it to
 `requested`. A no-op when the Applicant is already `requested`.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -441,10 +478,15 @@ This message has no fields defined.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-WithdrawApplicant"></a>
 
 ### WithdrawApplicant
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Withdraws an Applicant back to `draft` from `requested`, `approved`, or `rejected`,
 retaining its field values. A no-op when already `draft`.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -480,11 +522,16 @@ This message has no fields defined.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantRequesterService-DeleteApplicant"></a>
 
 ### DeleteApplicant
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Deletes a `draft` or `rejected` Applicant, freeing its identity for a fresh Applicant for the same
 customer and provider; from `requested` or `approved`, withdraw to `draft` first.
 Provider-side review transitions (approve/reject) live on KycApplicantProviderService.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

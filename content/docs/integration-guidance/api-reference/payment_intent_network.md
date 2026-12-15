@@ -34,10 +34,15 @@ Payment Intent is a flow where:
 <a name="tzero-v1-payment_intent-PaymentIntentService-UpdateQuote"></a>
 
 ### UpdateQuote
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Atomically replaces the calling provider's full pay-in quote set.
 An empty payment_intent_quotes withdraws all of this provider's quotes.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -98,11 +103,16 @@ This message has no fields defined.
 <a name="tzero-v1-payment_intent-PaymentIntentService-GetQuote"></a>
 
 ### GetQuote
+
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Returns indicative quotes for a pay-in currency and amount: which Collection Providers can accept
 the pay-in and at what rate, before a payment intent is created or for the options of a created one.
 The quotes are not binding: the rate used for settlement is set at ConfirmFundsReceived.
-
-Idempotency: `NO_SIDE_EFFECTS`
 
 <div class="api-message api-request">
 
@@ -173,11 +183,16 @@ This message has no fields defined.
 <a name="tzero-v1-payment_intent-PaymentIntentService-GetQuotes"></a>
 
 ### GetQuotes
+
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Lists the active pay-in quotes the caller can collect against, grouped by currency, then
 payment method: for each, the Collection Providers permitted to the caller and their tiered rate
 bands. Indicative — request the quotes for an amount via GetQuote to act on one.
-
-Idempotency: `NO_SIDE_EFFECTS`
 
 <div class="api-message api-request">
 
@@ -257,9 +272,14 @@ One pricing band: the rate and fixed charge that apply up to max_amount.
 <a name="tzero-v1-payment_intent-PaymentIntentService-CreatePaymentIntent"></a>
 
 ### CreatePaymentIntent
-Creates a payment intent and returns the pay-in options to present to the end-user.
 
-Idempotency: `IDEMPOTENT`
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Creates a payment intent and returns the pay-in options to present to the end-user.
 
 <div class="api-message api-request">
 
@@ -359,10 +379,15 @@ Payment intent creation failed.
 <a name="tzero-v1-payment_intent-PaymentIntentService-ConfirmFundsReceived"></a>
 
 ### ConfirmFundsReceived
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Confirms funds landed for a payment intent and locks the binding settlement rate.
 Business failures return a typed Reject.Reason rather than a Connect transport error.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

@@ -27,6 +27,7 @@ receives a stable file id to reference it; both sides can download it later.
 <a name="tzero-v1-manage-kyc_sharing-KycFileService-UploadFile"></a>
 
 ### UploadFile
+
 Client-streaming upload (first message Metadata, then Chunks) that stores the
 file and returns its id. A retry with the same optional Metadata.upload_id
 returns the originally stored file; without it, each call stores a new file.
@@ -91,13 +92,18 @@ returns the originally stored file; without it, each call stores a new file.
 <a name="tzero-v1-manage-kyc_sharing-KycFileService-DownloadFile"></a>
 
 ### DownloadFile
+
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Server-streaming download of a previously uploaded file: the first response
 message carries Metadata (content type, advisory original name), the rest are
 Chunks of the file bytes. The file's Payout Requester can download it at any
 time, and its Payout Provider once the matching application is past draft; any
 other caller gets the same error as for a missing file.
-
-Idempotency: `NO_SIDE_EFFECTS`
 
 <div class="api-message api-request">
 

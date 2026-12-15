@@ -28,12 +28,13 @@ Hugo-based documentation site for t-0 network. API reference docs are auto-gener
 ### Page layout
 
 - A page with services shows each service with a `Method | Description` table. A section per method follows in proto order: the method on h3, then its request and its response on h4, each in its own box. The heading shows the type name alone, with `stream ` before it for a streaming side. Below each of them come the message and enum types of the same page that it uses, on h5, depth first in field order. Types of other pages stay links.
+- The idempotency level of a method sits next to its name as a tag (`div.api-idempotency`) that links to the Idempotency page. Keep it out of the heading: text there would change the heading id and show up in "On this page".
 - The template wraps a method in `div.api-method` and a request or response in `div.api-message`. `assets/docs/scss/custom/components/_api-reference.scss` styles them: a rule above each method, a framed box per message, and muted h5 headings for nested types. lotusdocs has no hook for extra styles, so `_backgrounds.scss`, which already overrides the theme's copy, imports that file.
 - A method section prints each type once, so the walk stops on recursive types. A type that several methods use appears in each of them.
 - The template puts the legacy type anchor (`<a name="pkg-Type">`) on the first appearance of the type on the page only, so each anchor stays unique. Each copy inside a method also gets `<method anchor>--<type anchor>`, and links inside the method section point to that copy.
 - "Other types" lists the types of the page that no method reaches, so their anchors survive. The template skips the heading when no such type exists.
 - A page without services lists its messages and enums under "Types", on h3.
-- Both lists start with the root types, which no other type of the page uses. The types that a message uses follow it, depth first in field order, so you find an enum below the first message that uses it. Root enums go last.
+- Both lists start with the root types, which no other type of the page uses. The types that a message uses follow it, depth first in field order, so you find an enum below the first message that uses it. Root messages go before root enums. Types that form a cycle have no root and go last.
 - Hugo builds a heading id from the heading text. The `stream ` prefix would change that id, so the template sets the id of the plain type name on the first such heading.
 - Hugo shows h2 and h3 in the "On this page" panel, so a service page lists its services and methods there.
 - Keep each enum row in the shape `| NAME | NUMBER | description |`: the `network_mandatory` sed in `gen.sh` matches it.

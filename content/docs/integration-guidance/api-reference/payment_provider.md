@@ -30,10 +30,15 @@ All methods of this service must be idempotent, meaning they are safe to retry a
 <a name="tzero-v1-payment-ProviderService-PayOut"></a>
 
 ### PayOut
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Requests a pay-out to the recipient. After answering `accepted`, make the pay-out and report its final
 result with FinalizePayout.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -154,10 +159,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-ProviderService-UpdatePayment"></a>
 
 ### UpdatePayment
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Reports the current status of a payment — either a success or a failure.
 This method should be idempotent, meaning that multiple calls with the same idempotency key will have no additional effect.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -277,10 +287,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-ProviderService-UpdateLimit"></a>
 
 ### UpdateLimit
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Delivers both credit lines with each counterpart, one in each direction, after a change of a line's limit, credit usage or reserve.
 Both providers of the pair receive the same figures, so a creditor sees how much of its line the borrower has used and how much is left.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -346,10 +361,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-ProviderService-AppendLedgerEntries"></a>
 
 ### AppendLedgerEntries
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Carries ledger-entry updates for the provider's accounts. It can be used to
 keep track of the provider's exposure to other participants and other important financial events. (see the list in the message below)
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -489,10 +509,15 @@ This message has no fields defined.
 <a name="tzero-v1-payment-ProviderService-ApprovePaymentQuotes"></a>
 
 ### ApprovePaymentQuotes
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Approves the final pay-out quote — the "Last Look" after a manual AML check, before the payout executes.
 The network can repeat this call for the same `payment_id` with a different quote, rate and amounts: answer each call from the values it carries, not with an earlier answer for that `payment_id`.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

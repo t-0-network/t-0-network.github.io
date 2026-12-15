@@ -29,9 +29,14 @@ Payout-Provider-facing applicant review: read a submitted Applicant, decide on i
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantProviderService-GetProviderKybApplicant"></a>
 
 ### GetProviderKybApplicant
-Returns a submitted KYB Applicant for review — the bound form, the submitted values and beneficial owners, the form version, and current lifecycle state. Fails with FailedPrecondition for a draft or missing Applicant, and with InvalidArgument when the `client_id` has a KYC applicant.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Returns a submitted KYB Applicant for review — the bound form, the submitted values and beneficial owners, the form version, and current lifecycle state. Fails with FailedPrecondition for a draft or missing Applicant, and with InvalidArgument when the `client_id` has a KYC applicant.
 
 <div class="api-message api-request">
 
@@ -75,9 +80,14 @@ The submitted KYB Applicant: the bound form, the submitted main-form values and 
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantProviderService-GetProviderKycApplicant"></a>
 
 ### GetProviderKycApplicant
-Returns a submitted KYC Applicant for review — the bound form, the submitted values, the form version, and current lifecycle state. Fails with FailedPrecondition for a draft or missing Applicant, and with InvalidArgument when the `client_id` has a KYB applicant.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Returns a submitted KYC Applicant for review — the bound form, the submitted values, the form version, and current lifecycle state. Fails with FailedPrecondition for a draft or missing Applicant, and with InvalidArgument when the `client_id` has a KYB applicant.
 
 <div class="api-message api-request">
 
@@ -120,11 +130,16 @@ The submitted KYC Applicant: the bound form, the submitted values, the form vers
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantProviderService-ApproveApplicant"></a>
 
 ### ApproveApplicant
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Approves a `requested` or `rejected` Applicant, moving it to `approved` (approve-from-rejected
 reverses an earlier rejection and clears its reason). Approving an already-`approved` Applicant
 is the idempotent no-op; `draft` is rejected as a failed precondition, since it was never submitted.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 
@@ -160,6 +175,7 @@ This message has no fields defined.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantProviderService-RejectApplicant"></a>
 
 ### RejectApplicant
+
 Rejects a `requested`, `approved`, or already-`rejected` Applicant with a mandatory free-text
 reason, moving it to `rejected`. Re-rejecting an already-`rejected` Applicant overwrites the
 stored reason; `draft` is rejected as a failed precondition, since the Applicant was never
@@ -200,9 +216,14 @@ This message has no fields defined.
 <a name="tzero-v1-manage-kyc_sharing-KycApplicantProviderService-ListProviderApplicants"></a>
 
 ### ListProviderApplicants
-Lists applicants submitted to the calling Payout Provider (always past `draft`), optionally filtered by form type (KYB or KYC), Payout Requester, and/or lifecycle state. Paged: one page per call (default size 10), with `page_info.has_next` telling the caller whether to ask for the next one.
 
-Idempotency: `NO_SIDE_EFFECTS`
+<div class="api-idempotency">
+
+[NO_SIDE_EFFECTS](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
+Lists applicants submitted to the calling Payout Provider (always past `draft`), optionally filtered by form type (KYB or KYC), Payout Requester, and/or lifecycle state. Paged: one page per call (default size 10), with `page_info.has_next` telling the caller whether to ask for the next one.
 
 <div class="api-message api-request">
 

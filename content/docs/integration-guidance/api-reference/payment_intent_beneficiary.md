@@ -32,10 +32,15 @@ Notifications are delivered when:
 <a name="tzero-v1-payment_intent-BeneficiaryService-PaymentIntentUpdate"></a>
 
 ### PaymentIntentUpdate
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Reports that a payment intent changed status: the Collection Provider received the payer's funds.
 Delivery is retried on failure or timeout, so the same update can arrive more than once.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

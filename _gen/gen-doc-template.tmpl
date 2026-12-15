@@ -13,6 +13,7 @@ toc: true
   Page layout:
   - A page with services: per service a method table, then a section per method
     (div.api-method) with its request and response, each in a box (div.api-message).
+    The idempotency level of the method (div.api-idempotency) sits next to its name.
     Each box expands the message and enum types of this page that the request or
     response reaches, depth first in field order. The styles for these classes
     live in assets/docs/scss/custom/components/_api-reference.scss.
@@ -61,11 +62,16 @@ toc: true
 <a name="{{$ma}}"></a>
 
 ### {{.Name}}
-{{if index .Options "deprecated"}}**Deprecated.** {{end}}{{.Description}}
 {{- with index .Options "idempotency_level" }}
 
-Idempotency: `{{.}}`
-{{- end -}}
+<div class="api-idempotency">
+
+[{{.}}](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+{{- end }}
+
+{{if index .Options "deprecated"}}**Deprecated.** {{end}}{{.Description}}
 {{- template "root" (dict "types" $types "seen" $seen "anchored" $anchored "method" $ma "role" "request" "ft" .RequestFullType "lt" .RequestLongType "prefix" (ternary "stream " "" .RequestStreaming)) -}}
 {{- template "root" (dict "types" $types "seen" $seen "anchored" $anchored "method" $ma "role" "response" "ft" .ResponseFullType "lt" .ResponseLongType "prefix" (ternary "stream " "" .ResponseStreaming)) }}
 

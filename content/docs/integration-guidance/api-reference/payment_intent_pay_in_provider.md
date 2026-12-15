@@ -32,11 +32,16 @@ Provides the payment details presented to end-users for making payments.
 <a name="tzero-v1-payment_intent-PayInProviderService-GetPaymentDetails"></a>
 
 ### GetPaymentDetails
+
+<div class="api-idempotency">
+
+[IDEMPOTENT](/docs/integration-guidance/idempotency/#request-categories)
+
+</div>
+
 Returns the payment details (bank account, mobile money, etc.) an end-user uses
 to send funds. The details must carry a payment reference that ties an incoming
 payment back to its payment intent.
-
-Idempotency: `IDEMPOTENT`
 
 <div class="api-message api-request">
 

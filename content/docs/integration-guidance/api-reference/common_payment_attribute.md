@@ -1,6 +1,6 @@
 ---
 weight: 336
-title: "Payment Attribute"
+title: "Payment Attributes"
 description: ""
 icon: "article"
 date: "2025-06-16T12:09:09+02:00"

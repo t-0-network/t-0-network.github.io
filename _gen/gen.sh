@@ -42,7 +42,7 @@ escape_sed() {
 # aliases: old names of the page relative to OUT_DIR, separated by spaces. They redirect to it.
 PAGES=(
     "tzero/v1/common/common.proto|Common|339"
-    "tzero/v1/common/payment_attribute.proto|Payment Attribute|336"
+    "tzero/v1/common/payment_attribute.proto|Payment Attributes|336"
     "tzero/v1/common/payment_method.proto|Payment Method|338"
     "tzero/v1/common/payment_receipt.proto|Payment Receipt|337"
     "tzero/v1/payment/network.proto|Payment Network|331"
@@ -118,7 +118,7 @@ check_scalar_links() {
 build_fileref_sed() {
     local from_dir="$1"
     local up="../"
-    local parts part page protos proto dir slug
+    local parts part page protos proto dir slug anchor
     if [[ -n "$from_dir" ]]; then
         IFS='/' read -ra parts <<< "$from_dir"
         for part in "${parts[@]}"; do
@@ -129,7 +129,8 @@ build_fileref_sed() {
         IFS='|' read -r protos _ _ dir slug _ <<< "$page"
         slug=$(page_slug "$protos" "$slug")
         for proto in $protos; do
-            echo "s|%%FILEREF:$(anchor_filter "$proto")%%|${up}${dir:+${dir}/}${slug}/|g"
+            anchor=$(anchor_filter "$proto") # on its own line, so that a failure stops the script
+            echo "s|%%FILEREF:${anchor}%%|${up}${dir:+${dir}/}${slug}/|g"
         done
     done
     # Also resolve scalar marker
@@ -175,7 +176,7 @@ gen_page() {
     done
     sed -i.bak \
         -e "s/%%WEIGHT%%/${weight}/g" \
-        -e "s/%%TITLE%%/${escaped_title}/g" \
+        -e "s|%%TITLE%%|${escaped_title}|g" \
         -e "$alias_sed" \
         "$out_path"
     rm -f "${out_path}.bak"
