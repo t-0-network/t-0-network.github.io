@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package tzero.v1.common;
+package ivms101;
 
 import "buf/validate/validate.proto";
 import "tzero/v1/common/common.proto";
@@ -31,7 +31,7 @@ message PaymentPurpose {
   /** The beneficiary's website. */
   optional string beneficiary_website = 60 [(buf.validate.field).string = {
     uri: true,
-    prefix: "https://",
+    pattern: "^https?://",
     max_len: 2048
   }];
 
@@ -142,7 +142,7 @@ message PaymentPurpose {
      * Link to the document or page. It opens without signing in and stays reachable for at least 7 days after the
      * payment is created. A payout provider that needs the document later keeps its own copy.
      */
-    optional string url = 20 [(buf.validate.field).string = {
+    string url = 20 [(buf.validate.field).string = {
       uri: true,
       prefix: "https://",
       max_len: 2048
@@ -203,7 +203,7 @@ message PaymentPurpose {
      * Total value of the order. It can differ from the payment amount: a payment can pay part of an order, and an
      * order can be priced in another currency.
      */
-    Decimal amount = 30 [
+    tzero.v1.common.Decimal amount = 30 [
       (buf.validate.field).required = true,
       (buf.validate.field).cel = {
         message: "amount must be greater than zero"
@@ -303,13 +303,13 @@ message PaymentPurpose {
       }];
 
       /** Number of units ordered. Unset for a service. */
-      optional Decimal quantity = 20 [(buf.validate.field).cel = {
+      optional tzero.v1.common.Decimal quantity = 20 [(buf.validate.field).cel = {
         message: "quantity must be greater than zero"
         expression: "this.unscaled > 0"
       }];
 
       /** Price of one unit, in the order's currency. Unset for a service. */
-      optional Decimal unit_price = 30 [(buf.validate.field).cel = {
+      optional tzero.v1.common.Decimal unit_price = 30 [(buf.validate.field).cel = {
         message: "unit_price must be non-negative"
         expression: "this.unscaled >= 0"
       }];

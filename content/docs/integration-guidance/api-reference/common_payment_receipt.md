@@ -1,5 +1,5 @@
 ---
-weight: 336
+weight: 337
 title: "Payment Receipt"
 description: ""
 icon: "article"

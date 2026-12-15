@@ -17,8 +17,6 @@ You are responsible for each value you send in a request. You do not confirm a p
 
 ## Quotes
 
-`QuoteService.GetQuotes` takes no `attributes`. It returns indicative rates that the network computes with each provider's defaults.
-
 For a quote on an amount, call `GetQuote` with `attributes`. Each field of `attributes` is optional. If you set a field to `UNSPECIFIED` or to a number outside its enum, the network fails the call with `InvalidArgument`. This fragment of a `GetQuoteRequest`, in protobuf text format, declares B2B and first party:
 
 ```text
@@ -30,7 +28,7 @@ attributes {
 
 t-0 adds new attributes and values in releases of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach). An older SDK cannot send a new attribute or a new value. For a new attribute, the network uses each provider's default.
 
-The network leaves out a provider that has [no row for a value](../overview/#a-value-without-a-row) that applies. `GetQuotes` uses each provider's defaults, and `GetQuote` uses the values of its request, so the two calls can list different providers. If no provider remains, `GetQuote` fails with [`REASON_QUOTE_NOT_FOUND`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteResponse-Failure-Reason).
+The network leaves out a provider that has [no row for a value](../overview/#a-value-without-a-row) that applies. If no provider remains, `GetQuote` fails with [`REASON_QUOTE_NOT_FOUND`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteResponse-Failure-Reason).
 
 ## Create the payment
 
@@ -75,5 +73,5 @@ You see the final rate and amounts of each quote and payment. You do not see the
 ## Reference
 
 - [`PaymentAttributes`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-PaymentAttributes), [`GetQuoteRequest`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteRequest), [`CreatePaymentRequest`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentRequest).
-- Values: [`FlowType`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-FlowType), [`PartyRelationship`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PartyRelationship).
+- Values: [`FlowType`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-FlowType), [`PartyRelationship`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-PartyRelationship).
 - Failure: [`UpdatePaymentRequest.Failed`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdatePaymentRequest-Failed).

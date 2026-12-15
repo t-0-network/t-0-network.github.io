@@ -104,5 +104,5 @@ sequenceDiagram
 ## Reference
 
 - [`PayoutRequest`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PayoutRequest), [`PayoutRate`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PayoutRate), [`PayoutResponse.Failed`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PayoutResponse-Failed).
-- Values: [`FlowType`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-FlowType), [`PartyRelationship`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-PartyRelationship).
+- Values: [`FlowType`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-FlowType), [`PartyRelationship`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-PartyRelationship).
 - Manual AML: [`CompleteManualAmlCheckResponse.Approved`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CompleteManualAmlCheckResponse-Approved).

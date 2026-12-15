@@ -1,5 +1,5 @@
 ---
-weight: 339
+weight: 340
 title: "Scalar Types"
 description: ""
 icon: "article"

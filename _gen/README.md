@@ -1,26 +1,3 @@
-# To generate the docs run from the `proto` directory:
+# API reference generator
 
-
-## Generate Network Service Documentation
-```bash
-    docker run --rm \
-    -v $(pwd)/../../docs:/out \
-    -v $(pwd)/../../proto:/protos \
-    pseudomuto/protoc-gen-doc --doc_opt=/out/template/gen-doc-template.tmpl,network.md tzero/v1/payment/network.proto
-```
-
-## Generate Provider API Documentation
-```bash
-    docker run --rm \
-    -v $(pwd)/../../docs:/out \
-    -v $(pwd)/../../proto:/protos \
-    pseudomuto/protoc-gen-doc --doc_opt=/out/template/gen-doc-template.tmpl,provider.md tzero/v1/payment/provider.proto
-```
-
-## Generate Common package Documentation
-```bash
-    docker run --rm \
-    -v $(pwd)/../../docs:/out \
-    -v $(pwd)/../../proto:/protos \
-    pseudomuto/protoc-gen-doc --doc_opt=/out/template/gen-doc-template.tmpl,common.md tzero/v1/common/common.proto tzero/v1/common/payment_method.proto 
-```
+Run `./_gen/gen.sh` from the repository root to generate the API reference pages from `proto/`. The "Doc Generation" section of [`CLAUDE.md`](../CLAUDE.md) lists the tools you need and explains how to add a page.

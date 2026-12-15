@@ -1,5 +1,5 @@
 ---
-weight: 337
+weight: 338
 title: "Payment Method"
 description: ""
 icon: "article"
