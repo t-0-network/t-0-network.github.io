@@ -161,9 +161,9 @@ The amount as a pay-out amount or as a settlement amount. The other amount is co
 <a name="tzero-v1-payment-PaymentAttributes"></a><a name="tzero-v1-payment-NetworkService-GetQuote--tzero-v1-payment-PaymentAttributes"></a>
 
 ##### PaymentAttributes
-Attributes of a payment. An attribute left unset takes the value agreed for the Payout Requester,
-else each Payout Provider's own. The Payout Requester confirms that each value it sends, and each value
-agreed for it, is correct; the Payout Provider checks it against the payment data and can reject the pay-out.
+Attributes of a payment. An attribute left unset takes each Payout Provider's default. The Payout Requester
+confirms that each value it sends is correct; the Payout Provider checks it against the payment data and can
+reject the pay-out.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
@@ -246,7 +246,7 @@ Why no quote serves a request that fails with REASON_QUOTE_NOT_FOUND.
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | QUOTE_NOT_FOUND_CAUSE_UNSPECIFIED | 0 | No cause is named: no quote is available to the Payout Requester for the currency and payment method, or no named cause holds for every such quote. |
-| QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED | 10 | An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. The value is one in attributes or one agreed for the Payout Requester. Check attributes; when they are correct, contact t-0. |
+| QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED | 10 | An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. Check attributes; when they are correct, contact t-0. |
 | QUOTE_NOT_FOUND_CAUSE_AMOUNT_TOO_LARGE | 20 | The amount is above the maximum of every quote available to the Payout Requester for the currency and payment method. Retry with a smaller amount. |
 
 
@@ -346,9 +346,9 @@ The amount as a pay-out amount or as a settlement amount. The other amount is co
 <a name="tzero-v1-payment-NetworkService-CreatePayment--tzero-v1-payment-PaymentAttributes"></a>
 
 ##### PaymentAttributes
-Attributes of a payment. An attribute left unset takes the value agreed for the Payout Requester,
-else each Payout Provider's own. The Payout Requester confirms that each value it sends, and each value
-agreed for it, is correct; the Payout Provider checks it against the payment data and can reject the pay-out.
+Attributes of a payment. An attribute left unset takes each Payout Provider's default. The Payout Requester
+confirms that each value it sends is correct; the Payout Provider checks it against the payment data and can
+reject the pay-out.
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
@@ -446,7 +446,7 @@ Why no quote serves a request that fails with REASON_QUOTE_NOT_FOUND.
 | Name | Number | Description |
 | ---- | ------ | ----------- |
 | QUOTE_NOT_FOUND_CAUSE_UNSPECIFIED | 0 | No cause is named: no quote is available to the Payout Requester for the currency and payment method, or no named cause holds for every such quote. |
-| QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED | 10 | An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. The value is one in attributes or one agreed for the Payout Requester. Check attributes; when they are correct, contact t-0. |
+| QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED | 10 | An attribute value of the payment is refused by every Payout Provider with a quote available to the Payout Requester for the currency and payment method; with quote_id, by the quote's Payout Provider. Check attributes; when they are correct, contact t-0. |
 | QUOTE_NOT_FOUND_CAUSE_AMOUNT_TOO_LARGE | 20 | The amount is above the maximum of every quote available to the Payout Requester for the currency and payment method. Retry with a smaller amount. |
 
 
