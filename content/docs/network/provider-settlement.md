@@ -93,7 +93,7 @@ Each `Limit` in an `UpdateLimit` request carries both credit lines between you a
 
 The credit that the borrower of a line can still use is `credit_left` = `credit_limit` − `credit_usage` − `reserve`.
 
-- **Debt.** The two lines carry the same debt with opposite signs, so do not add the two `credit_usage` values. A negative `credit_usage` means that the creditor owes the borrower.
+- **Debt.** The two lines carry the same debt with opposite signs, so do not add the two `credit_usage` values. A negative `credit_usage` means that the creditor owes the borrower. The exception is the `Limit` with `counterpart_id` 1, the Network itself: only `credit_from` carries your fee debt, and `credit_to` shows no usage and no reserve.
 - **Reserve.** `reserve` is the amount held by payments of the borrower that are not final yet. Only the line of that borrower shows it.
 - **Version.** Each line has its own `version`. Updates can arrive out of order: store each line separately, and apply it only when its `version` is higher than the stored one.
 

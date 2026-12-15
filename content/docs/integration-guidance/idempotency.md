@@ -56,7 +56,7 @@ Every network method declares one of two idempotency levels:
 For two methods, `payment_id` alone does not identify a repeat:
 
 - `ApprovePaymentQuotes`: the network can repeat the call for the same payment with a different quote, rate and amounts. Answer each call from the values it carries, not with an earlier answer.
-- `UpdatePayment`: one payment gets several updates, for example `Accepted` and later `Confirmed`. Process each result once.
+- `UpdatePayment`: one payment gets several updates, for example `Accepted`, `Sent` and `Confirmed`. A second `Sent` can follow with the receipt. Process each different update.
 
 **NO_SIDE_EFFECTS** — The request is read-only (fetching a quote, checking payment status). No deduplication is needed. These methods are safe for aggressive retry policies and caching strategies.
 

@@ -39,8 +39,13 @@ sequenceDiagram
     end
     N-->>-POP: Final amounts and quote
 
-    POP->>N: Payout Success
-    N->>PIP: Payment Confirmed
+    opt When the provider reports the sent pay-out
+        POP->>N: Payout Sent (receipt)
+        N->>PIP: Payment Sent (receipt)
+    end
+
+    POP->>N: Payout Success (receipt)
+    N->>PIP: Payment Confirmed (receipt)
 ```
 
 &nbsp;
@@ -83,11 +88,17 @@ If the Network sent `ApprovePaymentQuotes`, the Pay-in Provider approves or reje
 ### 12. Final Amounts to Payout Provider
 Network answers `CompleteManualAmlCheck` with the final amounts and quote. With an `approved` answer, the Network authorizes the payout, whether or not it asked the Pay-in Provider. With a `rejected` answer, the Network tells the Payout Provider that the Pay-in Provider declined the new amounts, and the Payout Provider must not pay out.
 
-### 13. Payout Success
-Payout Provider completes the local currency disbursement through domestic payment rails (bank transfer, IBAN, ACH, SEPA, mobile wallet, or other local payment methods) and reports completion to the Network, including payment receipt details and transaction IDs where available by local rails.
+### 13. Payout Sent
+Payout Provider tells the Network with `ReportPayoutSent` that it sent the pay-out to the payment rail. The call carries the receipt if the rail has given a reference, for example a SWIFT UETR. If the reference comes later, the provider repeats the call with it. The pay-out can still fail after this step. The call is optional.
 
-### 14. Payment Confirmed
-Network notifies Pay-in Provider that the payout has been successfully completed.
+### 14. Payment Sent
+Network sends `UpdatePayment` with `Sent` to the Pay-in Provider. `Sent` carries the receipt if the Payout Provider gave one, so the Pay-in Provider can track the pay-out before its result is known. If the receipt comes later, a second `Sent` carries it.
+
+### 15. Payout Success
+Payout Provider completes the local currency disbursement through domestic payment rails (bank transfer, IBAN, ACH, SEPA, mobile wallet, or other local payment methods) and reports completion to the Network with `FinalizePayout`, including payment receipt details and transaction IDs where available by local rails.
+
+### 16. Payment Confirmed
+Network notifies Pay-in Provider with `UpdatePayment` that the payout has been successfully completed. `Confirmed` carries the receipt again. This receipt is the final one, and it can differ from the receipt in `Sent`.
 
 ## Key Differences from Standard Payment Flow
 

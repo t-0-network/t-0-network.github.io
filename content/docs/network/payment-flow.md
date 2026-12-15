@@ -48,8 +48,13 @@ sequenceDiagram
     N->>PIP: Credit Usage Notification
     N->>POP: Credit Usage Notification
 
-    POP->>N: Payout Success
-    N->>PIP: Payment Confirmed
+    opt When the provider reports the sent pay-out
+        POP->>N: Payout Sent (receipt)
+        N->>PIP: Payment Sent (receipt)
+    end
+
+    POP->>N: Payout Success (receipt)
+    N->>PIP: Payment Confirmed (receipt)
 ```
 
 &nbsp;
@@ -99,11 +104,17 @@ Network decreases the available credit of the OFI at Payout Provider by the USD 
 ### 14. Credit Usage Notification (to Payout Provider)
 Network notifies Payout Provider of the decreased available credit, showing how much credit remains available for additional payments from this OFI.
 
-### 15. Payout Success
-Payout Provider completes the local currency disbursement through domestic payment rails and reports completion to the Network, including payment receipt details and transaction IDs where available by local rails. Timing varies by jurisdiction: seconds for instant payment systems, up to days for traditional clearing systems.
+### 15. Payout Sent
+Payout Provider tells the Network with `ReportPayoutSent` that it sent the pay-out to the payment rail. The call carries the receipt if the rail has given a reference, for example a SWIFT UETR. If the reference comes later, the provider repeats the call with it. The pay-out can still fail after this step. The call is optional.
 
-### 16. Payment Confirmed
-Network notifies OFI that the payout has been successfully completed.
+### 16. Payment Sent
+Network sends `UpdatePayment` with `Sent` to the OFI. `Sent` carries the receipt if the Payout Provider gave one, so the OFI can track the pay-out before its result is known. If the receipt comes later, a second `Sent` carries it.
+
+### 17. Payout Success
+Payout Provider completes the local currency disbursement through domestic payment rails and reports completion to the Network with `FinalizePayout`, including payment receipt details and transaction IDs where available by local rails. If the provider leaves the receipt out, the Network keeps the receipt from step 15. Timing varies by jurisdiction: seconds for instant payment systems, up to days for traditional clearing systems.
+
+### 18. Payment Confirmed
+Network notifies OFI with `UpdatePayment` that the payout has been successfully completed. `Confirmed` carries the receipt again. This receipt is the final one, and it can differ from the receipt in `Sent`.
 
 ## Payment flow notes
 
@@ -119,10 +130,22 @@ Upon successful payment creation, the network calls the PayOut RPC method on the
 
 The payout provider processes the payment according to their local procedures, which may involve bank transfers, digital wallet transactions, or other local payment methods. Throughout this process, the provider maintains reference to the payment_id and payout_id provided by the network for subsequent status reporting.
 
+When the payout provider has sent the pay-out to the payment rail and does not know the result yet, it can call the ReportPayoutSent RPC method. The network passes the status and the receipt on to the OFI and keeps the credit reserved.
+
 Once the payout is completed or fails, the payout provider calls the FinalizePayout RPC method to inform the network of the final payment status. Successful payouts result in the conversion of reserved credit usage to actual credit usage, while failed payouts result in the release of reserved credit and notification to the OFI.
 
 ### Payment Status Management
-The network maintains comprehensive payment status information throughout the entire payment lifecycle, providing real-time visibility to all participants. Pay-in providers receive status updates through the UpdatePayment RPC callback, informing them of successful payouts or failure conditions.
+The network maintains comprehensive payment status information throughout the entire payment lifecycle, providing real-time visibility to all participants. Pay-in providers receive status updates through the UpdatePayment RPC callback. Each call carries one status:
+
+| Status           | Meaning                                                               | Carries                                                                          | Final |
+| ---------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----- |
+| `Accepted`       | The payout provider accepted the payout.                              | The rate, the `fix`, the amounts and the travel rule data of the payout provider | No    |
+| `ManualAmlCheck` | The payout provider needs a [manual AML check](../payment-flow-aml/). |                                                                                  | No    |
+| `Sent`           | The payout provider sent the pay-out to the payment rail.             | The receipt, if the payout provider gave one                                     | No    |
+| `Confirmed`      | The recipient got the payout.                                         | The final receipt, if there is one, and `paid_out_at`                            | Yes   |
+| `Failed`         | The payment failed, also after `Accepted` or `Sent`.                  | The reason and `details`                                                         | Yes   |
+
+Updates can arrive out of order, so do not replace a final status with an earlier one. See [`UpdatePaymentRequest`](../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdatePaymentRequest).
 
 Failed payments trigger automatic cleanup processes, including the release of reserved credit usage and appropriate error notifications to all involved parties. This approach ensures that temporary failures do not permanently impact provider credit availability or payment capacity.
 
