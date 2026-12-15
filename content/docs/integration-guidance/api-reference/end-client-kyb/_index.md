@@ -1,5 +1,5 @@
 ---
-weight: 342
+weight: 344
 title: "End-Client KYB"
 description: ""
 icon: "article"

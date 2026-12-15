@@ -1,5 +1,5 @@
 ---
-weight: 341
+weight: 343
 title: "Travel Rule Enums"
 description: ""
 icon: "article"

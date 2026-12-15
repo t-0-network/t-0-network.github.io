@@ -276,8 +276,8 @@ One attribute value of the payment and the adjustment for it.
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | percent | [tzero.v1.common.Decimal](../common_common/#tzero-v1-common-Decimal) |  | Percent of the rate: above zero a surcharge, below zero a discount, zero no change. No sign rule: every sign is valid. |
-| flow_type | [tzero.v1.common.FlowType](../scalar/#tzero-v1-common-FlowType) |  |  |
-| party_relationship | [tzero.v1.common.PartyRelationship](../scalar/#tzero-v1-common-PartyRelationship) |  |  |
+| flow_type | [tzero.v1.common.FlowType](../common_payment_attribute/#tzero-v1-common-FlowType) |  |  |
+| party_relationship | [tzero.v1.common.PartyRelationship](../common_payment_attribute/#tzero-v1-common-PartyRelationship) |  |  |
 
 
 
@@ -321,7 +321,7 @@ One attribute value of the payment and the adjustment for it.
 | originator | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person that requests payment with the Payout Requester |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
 | originator_provider | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | optional | IVMS101 travel rule data of the Payout Requester's legal entity. Taken from the originator entity in the corresponding CreatePaymentRequest. |
-| payment_purpose | [ivms101.PaymentPurpose](../scalar/#ivms101-PaymentPurpose) | optional | Why the payment is made, and the facts that support it, from the Payout Requester. |
+| payment_purpose | [ivms101.PaymentPurpose](../ivms_payment_purpose/#ivms101-PaymentPurpose) | optional | Why the payment is made, and the facts that support it, from the Payout Requester. |
 
 
 

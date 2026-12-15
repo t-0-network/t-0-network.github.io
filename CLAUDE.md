@@ -12,6 +12,10 @@ Hugo-based documentation site for t-0 network. API reference docs are auto-gener
 - **Important**: `protoc-gen-doc` pre-built release binaries are incompatible with protoc v28+. Always build from source with `go install`
 - The `PAGES` array in `gen.sh` is the single source of truth for which proto files to document. `ALL_PROTOS` is derived from it.
 - A `PAGES` entry is `proto|title|weight|subdir`. The optional `subdir` puts the page in a sub-section of the API reference (e.g. `end-client-kyb`), which needs its own hand-written `_index.md`.
+- `NOT_DOCUMENTED` in `gen.sh` lists the protos that get no page, each with the reason in a comment. `gen.sh` stops before it generates if a proto in `proto/tzero` or `proto/ivms101` is in neither `PAGES` nor `NOT_DOCUMENTED`.
+- After it generates, `gen.sh` fails if a page links to a `scalar/#…` anchor that `scalar.md` does not have. The template links a type to the scalar page when no file in `PAGES` defines it, so add the file of that type to `PAGES`.
+- The sync from `t-0-network/backend` deletes no files here. When backend moves or removes a proto, delete the old copy by hand.
+- Backend syncs the pay protos (`proto/tzero/v1/pay`) to `usdt-pay-docs`. Do not add them here.
 - `protoc-gen-doc` passes no custom proto options to the template. `gen.sh` reads `(network_mandatory) = true` from the proto source and prefixes the Description cell of those enum rows with **Network mandatory.** The option must sit on the same line as the enum value, or `gen.sh` misses it.
 - CI workflow (`.github/workflows/generate.yaml`) auto-generates docs on PRs that touch `proto/` or `content/docs/`
 

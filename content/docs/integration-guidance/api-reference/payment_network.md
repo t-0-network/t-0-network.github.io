@@ -195,7 +195,7 @@ This message has no fields defined.
 | ----- | ---- | ----- | ----------- |
 | originator | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person that requests payment with the Payout Requester |
 | beneficiary | [ivms101.Person](../ivms_ivms101/#ivms101-Person) | repeated | the natural or legal person or legal arrangement who is identified by the originator as the receiver of the requested payment. |
-| payment_purpose | [ivms101.PaymentPurpose](../scalar/#ivms101-PaymentPurpose) | optional | Why the payment is made, and the facts that support it. Passed to the payout provider unchanged. |
+| payment_purpose | [ivms101.PaymentPurpose](../ivms_payment_purpose/#ivms101-PaymentPurpose) | optional | Why the payment is made, and the facts that support it. Passed to the payout provider unchanged. |
 
 
 
@@ -487,8 +487,8 @@ agreed for it, is correct; the Payout Provider checks it against the payment dat
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| flow_type | [tzero.v1.common.FlowType](../scalar/#tzero-v1-common-FlowType) | optional |  |
-| party_relationship | [tzero.v1.common.PartyRelationship](../scalar/#tzero-v1-common-PartyRelationship) | optional |  |
+| flow_type | [tzero.v1.common.FlowType](../common_payment_attribute/#tzero-v1-common-FlowType) | optional |  |
+| party_relationship | [tzero.v1.common.PartyRelationship](../common_payment_attribute/#tzero-v1-common-PartyRelationship) | optional |  |
 
 
 
