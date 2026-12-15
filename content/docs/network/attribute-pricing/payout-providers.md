@@ -66,10 +66,10 @@ For the row "B2B, third party (default)" of the example, `payout_rate` holds:
 
 ## Check the values
 
-Check the values before you answer the `PayOut`. For each entry in `attributes`, look up your default for that attribute in the table in force at the creation of the payment, not in a later one.
+Before you answer the `PayOut`, compare each value in `attributes` with your default for that attribute. Use the table that was in force when the network created the payment.
 
-- The Payout Requester declared each value that differs from that default. Check such a value against the payment data, such as the travel rule data.
-- A value equal to that default may be your default itself, which the payment did not declare, and `payout_rate` does not show which. Treat such a value as your own assumption: the Payout Requester does not confirm your default.
+- **The value differs from your default.** The Payout Requester declared it. Check it against the payment data, such as the travel rule data.
+- **The value equals your default.** Treat it as your own assumption. `payout_rate` does not show whether the Payout Requester declared it.
 
 To check the flow type, compare it with the person types of the originator and the beneficiary in the travel rule data, following the mapping in [Attributes and values](../overview/#attributes-and-values).
 
@@ -77,7 +77,9 @@ If a declared value is wrong, answer the `PayOut` with `Failed` and name the att
 
 ## After a manual AML approval
 
-After a manual AML check, you approve the payment with `CompleteManualAmlCheck`. The network sends no second `PayOut`. If the network answers with `CompleteManualAmlCheckResponse.Approved`, the response carries a `payout_rate` with a recomputed `rate` and `fix` and the same `attributes` as the `PayOut`. The network takes the rate of the quote that `pay_out_client_quote_id` names, which can differ from the quote of the `PayOut`, and applies the percents of the payment with the same [formula](#how-the-network-computes-your-rate). The network keeps those percents if t-0 changes your table during the AML check ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+After a manual AML check, you approve the payment with `CompleteManualAmlCheck`. The network sends no second `PayOut`. Pay out only if the network answers with `Approved`, and pay out its `pay_out_amount`. The network can answer with `Rejected` after your approval, for example if you have no live quote that fits the payment.
+
+`Approved` carries a new `payout_rate`. The network takes the rate and `fix` of the quote that `pay_out_client_quote_id` names, which can differ from the quote of the `PayOut`. It applies the percents of the payment with the same [formula](#how-the-network-computes-your-rate). The `attributes` stay the same as in the `PayOut`, even if t-0 changes your table during the check ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
 
 ## Flow diagram
 
