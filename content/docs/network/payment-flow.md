@@ -105,7 +105,7 @@ Network decreases the available credit of the OFI at Payout Provider by the USD 
 Network notifies Payout Provider of the decreased available credit, showing how much credit remains available for additional payments from this OFI.
 
 ### 15. Payout Sent
-Payout Provider tells the Network with `ReportPayoutSent` that it sent the pay-out to the payment rail. The call carries the receipt if the rail has given a reference, for example a SWIFT UETR. If the reference comes later, the provider repeats the call with it. The pay-out can still fail after this step. The call is optional.
+Payout Provider tells the Network with `ReportPayoutSent` that it sent the pay-out to the payment rail. The call carries the receipt if the rail has given a reference, for example a SWIFT UETR. If the reference comes later, the provider repeats the call with it before it reports the result. The pay-out can still fail after this step. The call is optional.
 
 ### 16. Payment Sent
 Network sends `UpdatePayment` with `Sent` to the OFI. `Sent` carries the receipt if the Payout Provider gave one, so the OFI can track the pay-out before its result is known. If the receipt comes later, a second `Sent` carries it.
@@ -114,7 +114,7 @@ Network sends `UpdatePayment` with `Sent` to the OFI. `Sent` carries the receipt
 Payout Provider completes the local currency disbursement through domestic payment rails and reports completion to the Network with `FinalizePayout`, including payment receipt details and transaction IDs where available by local rails. If the provider leaves the receipt out, the Network keeps the receipt from step 15. Timing varies by jurisdiction: seconds for instant payment systems, up to days for traditional clearing systems.
 
 ### 18. Payment Confirmed
-Network notifies OFI with `UpdatePayment` that the payout has been successfully completed. `Confirmed` carries the receipt again. This receipt is the final one, and it can differ from the receipt in `Sent`.
+Network notifies OFI with `UpdatePayment` that the payout has been successfully completed. `Confirmed` carries the final receipt, if there is one. It repeats the receipt of `Sent`, or replaces it if the Payout Provider gave another one with the result.
 
 ## Payment flow notes
 
@@ -142,8 +142,8 @@ The network maintains comprehensive payment status information throughout the en
 | `Accepted`       | The payout provider accepted the payout.                              | The rate, the `fix`, the amounts and the travel rule data of the payout provider | No    |
 | `ManualAmlCheck` | The payout provider needs a [manual AML check](../payment-flow-aml/). |                                                                                  | No    |
 | `Sent`           | The payout provider sent the pay-out to the payment rail.             | The receipt, if the payout provider gave one                                     | No    |
-| `Confirmed`      | The recipient got the payout.                                         | The final receipt, if there is one, and `paid_out_at`                            | Yes   |
-| `Failed`         | The payment failed, also after `Accepted` or `Sent`.                  | The reason and `details`                                                         | Yes   |
+| `Confirmed`      | The recipient got the payout.                                         | The final receipt and `paid_out_at`, if the network has them                     | Yes   |
+| `Failed`         | The payment failed, also after `Accepted` or `Sent`.                  | The reason and, if given, `details`                                              | Yes   |
 
 Updates can arrive out of order, so do not replace a final status with an earlier one. See [`UpdatePaymentRequest`](../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdatePaymentRequest).
 
