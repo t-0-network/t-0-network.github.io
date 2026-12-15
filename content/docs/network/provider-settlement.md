@@ -84,56 +84,76 @@ To deliver your latest balances, availability and credit limits, when any of the
 
 To deliver detailed updates about important accounting events (specifically events 2, 3 & 4 in the list above), the Network also calls your AppendLedgerEntries RPC endpoint, in addition to UpdateLimit.
 
+### How to read UpdateLimit
+
+Each `Limit` in an `UpdateLimit` request carries both credit lines between you and one counterpart:
+
+- `credit_from` is the line that the counterpart grants you. You use it for payouts through the counterpart.
+- `credit_to` is the line that you grant the counterpart.
+
+The credit that the borrower of a line can still use is `credit_left` = `credit_limit` − `credit_usage` − `reserve`.
+
+- **Debt.** The two lines carry the same debt with opposite signs, so do not add the two `credit_usage` values. A negative `credit_usage` means that the creditor owes the borrower. The exception is the `Limit` with `counterpart_id` 1, the Network itself: only `credit_from` carries your fee debt, and `credit_to` shows no usage and no reserve.
+- **Reserve.** `reserve` is the amount held by payments of the borrower that are not final yet. Only the line of that borrower shows it.
+- **Version.** Each line has its own `version`. Updates can arrive out of order: store each line separately, and apply it only when its `version` is higher than the stored one.
+
+The fields `version`, `credit_limit`, `credit_usage`, `reserve` and `payout_limit` of the `Limit` itself are deprecated. They repeat the values of `credit_from`, and `payout_limit` repeats `credit_left`. See [`UpdateLimitRequest.Limit`](../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdateLimitRequest-Limit).
+
 ### Example Payout Walkthrough
 
 Two providers:
-- Network Member A (ID=1, licensed in Mexico)
-- Network Member B (ID=2, licensed in Philippines)
+- Network Member A (ID=1001, licensed in Mexico)
+- Network Member B (ID=1002, licensed in Philippines)
 
 Credit lines (asymmetric):
 - B extends $10,000 credit to A (A can send payouts through B up to $10,000)
 - A extends $5,000 credit to B (B can send payouts through A up to $5,000)
 
+After every change, the Network sends `UpdateLimit` to both members. Both see the same numbers for a line: `credit_from` of one member is `credit_to` of the other.
+
 #### Step 1: Payment created
 
 A customer of Member A in Mexico wants to send money to the Philippines. Member B will be providing the payout. Settlement amount will be $1,000.
 
-**The Network sends an UpdateLimit request to Member A:**
+**UpdateLimit sent to Member A** (`counterpart_id`: 1002)
 
-counterpart_id: 2<br>
-credit_limit: 10,000<br>
-reserve: 1,000 *(the 1,000 that is reserved for this transaction)*<br>
-payout_limit: 9,000 *(10,000 - 1,000 reserved)*<br>
-credit_usage: 0 *(1,000 is reserved but not yet confirmed)*<br>
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (B grants A) |         10,000 |              0 |     1,000 |         9,000 |
+| `credit_to` (A grants B)   |          5,000 |              0 |         0 |         5,000 |
 
 Member A is seeing: "My available payout capacity through B dropped from $10,000 to $9,000. $1,000 is reserved for a pending payment."
 
-Member B sees nothing yet.
+**UpdateLimit sent to Member B** (`counterpart_id`: 1001)
+
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (A grants B) |          5,000 |              0 |         0 |         5,000 |
+| `credit_to` (B grants A)   |         10,000 |              0 |     1,000 |         9,000 |
+
+Member B is seeing: "A has reserved $1,000 of the line that I grant. My own payout capacity through A did not change."
 
 #### Step 2: Payment confirmed
 
-Member B has confirmed the payout. 
-Both Member A and Member B's ledgers are touched by this event, so they both receive notifications from the Network.
+Member B has confirmed the payout. The reserve turns into debt: A now owes B $1,000.
 
-**UpdateLimit sent to Member A:**
+**UpdateLimit sent to Member A** (`counterpart_id`: 1002)
 
-counterpart_id: 2<br>
-credit_limit: 10,000<br>
-reserve: 0 *(the 1,000 that is reserved for this transaction)*<br>
-payout_limit: 9,000 *(10,000 - 1,000 reserved)*<br>
-credit_usage: 1,000 *(1,000 is reserved but not yet confirmed)*<br>
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (B grants A) |         10,000 |          1,000 |         0 |         9,000 |
+| `credit_to` (A grants B)   |          5,000 |         -1,000 |         0 |         6,000 |
 
 Member A is seeing: "The reserve has been converted to credit usage. I've used $1,000 of my $10,000 credit line with B. $9,000 remaining."
 
 Member A also receives an AppendLedgerEntries request, with 2 entries, showing changes to their *balance* and *pay-in* accounts with B.
 
-**UpdateLimit sent to Provider B:**
+**UpdateLimit sent to Member B** (`counterpart_id`: 1001)
 
-counterpart_id: 1<br>
-credit_limit: 5,000<br>
-reserve: 0<br>
-payout_limit: 6,000 *(5,000 + 1,000 I'm owed)*<br>
-credit_usage: -1,000 <br>
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (A grants B) |          5,000 |         -1,000 |         0 |         6,000 |
+| `credit_to` (B grants A)   |         10,000 |          1,000 |         0 |         9,000 |
 
 Member B is seeing: "My payout capacity through A has increased from $5,000 to $6,000. My credit usage is -1,000 (negative, meaning I'm owed money, not using credit)."
 
@@ -143,24 +163,22 @@ This step demonstrates a key feature of the bidirectional system: when Member A 
 
 #### Step 3: Settlement
 
-A owes B money, so A sends a USDT settlement to B's wallet.
+A owes B money, so A sends a USDT settlement of 1,000 to B's wallet. The debt goes back to zero.
 
-**UpdateLimit sent to Member A:**
+**UpdateLimit sent to Member A** (`counterpart_id`: 1002)
 
-counterpart_id: 2<br>
-credit_limit: 10,000<br>
-reserve: 0<br>
-payout_limit: 10,000 *(9,000 + 1,000 sent)*<br>
-credit_usage: 0 *(1,000 - 1,000 sent)*<br>
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (B grants A) |         10,000 |              0 |         0 |        10,000 |
+| `credit_to` (A grants B)   |          5,000 |              0 |         0 |         5,000 |
 
 Member A also receives an AppendLedgerEntries request, with 2 entries, showing changes to their *balance* and *settlement-out* accounts with B.
 
-**UpdateLimit sent to Member B:**
+**UpdateLimit sent to Member B** (`counterpart_id`: 1001)
 
-counterpart_id: 1<br>
-credit_limit: 5,000<br>
-reserve: 0<br>
-payout_limit: 5,000 *(6,000 - 1,000 received)*<br>
-credit_usage: 0 *(-1,000 + 1,000 received)*<br>
+| Line                       | `credit_limit` | `credit_usage` | `reserve` | `credit_left` |
+|----------------------------|---------------:|---------------:|----------:|--------------:|
+| `credit_from` (A grants B) |          5,000 |              0 |         0 |         5,000 |
+| `credit_to` (B grants A)   |         10,000 |              0 |         0 |        10,000 |
 
 Member B also receives an AppendLedgerEntries request with 2 entries, showing changes to their *balance* and *settlement-in* accounts with A.

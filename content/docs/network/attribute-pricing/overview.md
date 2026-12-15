@@ -9,7 +9,7 @@ draft: false
 toc: true
 ---
 
-A Payout Provider can set a different rate for a payout depending on who sends the payment and who receives it. For example, a provider can set one rate for a payout to a consumer (B2C) and another rate for a payout to a business (B2B). The provider agrees with t-0 on a percent for each kind of payment, and the network applies these percents to the provider's published rate.
+A Payout Provider can set a different rate for a payout depending on who sends the payment and who receives it. For example, a provider can set one rate for a business that pays a consumer (B2C) and another rate for a business that pays a business (B2B). The provider agrees with t-0 on a percent for each kind of payment, and the network applies these percents to the provider's published rate.
 
 The percents on these pages are examples. Each Payout Provider agrees on its own percents with t-0.
 

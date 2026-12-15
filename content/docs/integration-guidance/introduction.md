@@ -30,7 +30,7 @@ The network calls your provider endpoints from these IP addresses:
 * Production: `{{< param "egress.ip.production" >}}`
 * Sandbox: `{{< param "egress.ip.sandbox" >}}`
 
-You decide whether to add them to your firewall allowlist. You must verify the signature of every request from the network. See sections 18.1 and 18.4 of [Schedule 1 of the Network Services Agreement](/network-services-agreement/#sch1).
+You decide whether to add them to your firewall allowlist. You must verify the signature of every request from the network. See sections 18.1 and 18.4 of [Schedule 1 of the Network Services Agreement](https://t-0.network/legal/network-services-agreement#sch1).
 
 ## Management API
 The Management API serves the features outside the payment flows. Its services sit in the `tzero.v1.manage` proto package, and each call path starts with `/tzero.v1.manage.`. The first feature on it is [End-Client KYB](/docs/network/end-client-kyb-flow/), with its services under [End-Client KYB](/docs/integration-guidance/api-reference/end-client-kyb/) in the API Reference. Its endpoints:
