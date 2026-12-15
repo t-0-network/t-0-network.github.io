@@ -47,13 +47,13 @@ If you set `quote_id` and the payment exceeds the band of that quote at the new 
 | `GetQuote`, or `CreatePayment` without `quote_id` | Each provider with a quote available to you for the currency and payment method | Contact t-0                                               |
 | `CreatePayment` with `quote_id`                   | The provider of that quote                                                      | Call `GetQuote` with the same values for another provider |
 
-The cause does not name the attribute, so check each value in `attributes`. If a value is wrong, correct it and repeat the call. Repeat `CreatePayment` with the same `payment_client_id`: a new one can pay the payment out twice.
+The cause does not name the attribute, so check each value in `attributes`. If a value is wrong, correct it and repeat the call. A failed `CreatePayment` creates no payment, so repeat it with the same `payment_client_id`. Under a new one, the network can pay the payment out twice.
 
 ## When a provider rejects a value
 
 If the Payout Provider finds a wrong value that you declared, it rejects the payout. You receive `UpdatePayment` with `Failed` and the reason `REASON_REJECTED_BY_BENEFICIARY`. The same reason covers other rejections of the payout, so read `details`. It is free text, and the provider names the wrong attribute there, for example `flow_type`.
 
-The rejection ends the payment. Correct the value and send a new payment with a new `payment_client_id`. Under the old one, the network creates no new payment: it returns the failed payment, or fails the call with `AlreadyExists` if a value differs from the one it applied.
+The rejection ends the payment. Correct the value and send a new payment with a new `payment_client_id`. Under the old one, the network creates no new payment: it answers `Accepted` for the payment that failed, or fails the call with `AlreadyExists` if a value differs from the one it applied.
 
 ## Flow diagram
 
