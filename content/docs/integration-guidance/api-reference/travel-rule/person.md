@@ -206,6 +206,7 @@ value of ‘GEOG’) and/or nationalIdentification and/or customerNumber is requ
 | country_of_registration | [string](../../scalar/#string) | Definition: The country in which the legal person is registered. Constraint: The value used for the field country must be present on the ISO-3166-1 alpha-2 codes or the value XX. |
 | phone | [string](../../scalar/#string) | Definition: phone number of the legal person. |
 | email | [string](../../scalar/#string) | Definition: email address of the legal person. |
+| date_of_registration | [string](../../scalar/#string) | Definition: Date of the entry of the legal person in the registry that issued the identifier in nationalIdentification. Compliant with ISO 8601. Format: YYYY-MM-DD |
 
 
 <a name="ivms101-LegalPersonName"></a>
