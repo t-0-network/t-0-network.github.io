@@ -388,6 +388,14 @@ message LegalPerson {
     message: "email must be a valid email"
     expression: "this == '' || this.isEmail()"
   }];
+
+  // Definition: Date of the entry of the legal person in the registry that issued
+  // the identifier in nationalIdentification.
+  // Compliant with ISO 8601.
+  // Format: YYYY-MM-DD
+  string date_of_registration = 8 [(buf.validate.field).string = {
+    pattern: "^$|^([0-9]{4})-([0-9]{2})-([0-9]{2})$"  // allow empty, or YYYY-MM-DD
+  }];
 }
 
 message LegalPersonName {
