@@ -1,23 +1,73 @@
 ---
 weight: 227
-title: "Pricing for Payout Requesters"
-description: "The values a Payout Requester sends, and the quotes and errors it gets back."
+title: "Attribute Pricing for Payout Requesters"
+description: "Tell the network the type of each payment you send, in the dashboard or over the API, and get the rate for that type."
 icon: "article"
 date: "2026-12-01T00:00:00+00:00"
-lastmod: "2026-12-01T00:00:00+00:00"
+lastmod: "2026-12-29T00:00:00+00:00"
 draft: false
 toc: true
 ---
 
-As a Payout Requester, you tell the network the attribute values of a payment in each request. [Pricing Overview](../overview/) explains how the network picks the values and adjusts the rate.
+Some Payout Providers charge a different rate for each type of payment. For example, a provider can charge less when a business pays a business than when a person pays a person.
 
-## What you confirm
+To get the rate for your type of payment, tell the network the type. We recommend that you tell the network the type of each payment, but you do not have to. If you do not, each provider guesses the type. Most providers guess the type with their highest price, so you could pay more than you need to.
 
-You are responsible for each value you send in a request. You do not confirm a provider's default, because the default is the Payout Provider's own assumption. The Payout Provider can reject a payout with a wrong value that you declared ([When a provider rejects a value](#when-a-provider-rejects-a-value)).
+## What you tell the network
 
-## Quotes
+### 1. Flow type: who pays whom
 
-To get a quote, call `GetQuote` with `attributes`. Each field of `attributes` is optional. If you set a field to `UNSPECIFIED` or to a number outside its enum, the network fails the call with `InvalidArgument`. This fragment of a `GetQuoteRequest`, in protobuf text format, declares B2B and first party:
+The first letter is the originator, the party that sends the money. The second letter is the beneficiary, the party that receives it.
+
+| Flow type | Meaning                     |
+|-----------|-----------------------------|
+| B2B       | A business pays a business. |
+| B2C       | A business pays a consumer. |
+| C2B       | A consumer pays a business. |
+| C2C       | A consumer pays a consumer. |
+
+A company is a business. A private person is a consumer. A sole trader is a private person, so a sole trader counts as a consumer.
+
+### 2. Party relationship: the same party or two parties
+
+| Party relationship | Meaning                                                               |
+|--------------------|-----------------------------------------------------------------------|
+| First party        | The originator and the beneficiary are the same person or company.    |
+| Third party        | The originator and the beneficiary are different people or companies. |
+
+### Examples
+
+| The payment                                                  | Flow type | Party relationship |
+|--------------------------------------------------------------|-----------|--------------------|
+| A company pays an invoice from a supplier.                   | B2B       | Third party        |
+| A company moves money to its own account in another country. | B2B       | First party        |
+| A company pays a freelancer who is a sole trader.            | B2C       | Third party        |
+| A person sends money to a relative.                          | C2C       | Third party        |
+| A person moves money to their own account in another country. | C2C       | First party        |
+
+The Payout Provider checks the type you give. It compares the type with the originator and the beneficiary in the travel rule data of your payment. If the type is wrong, the provider rejects the payment and the payment fails, so ensure that the types you give and the travel rule data you send match up.
+
+## How to do it in the dashboard
+
+1. Open **New payment**.
+2. On the **Quotes** step, choose the currency and enter the amount.
+3. Look for **Pricing basis**, below the amount. It has two groups of options: **Flow type** and **Party relationship**.
+4. In each group, select the option that is true for your payment.
+5. The list of quotes updates with the rates for your payment type. Choose a quote and continue.
+
+After you create the payment, the payment's page shows the options you sent, under **Pricing basis**.
+
+### If you do not see Pricing basis
+
+No provider for that currency charges by type of payment. You have nothing to select. Continue as normal.
+
+## How to do it with the API
+
+You send the type in a field called `attributes`.
+
+### Send `attributes` with `GetQuote`
+
+Add `attributes` to your `GetQuoteRequest`. This example, in protobuf text format, is for a business that pays its own account:
 
 ```text
 attributes {
@@ -26,36 +76,26 @@ attributes {
 }
 ```
 
-t-0 adds new attributes and values in releases of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach). An older SDK cannot send a new attribute or a new value. For a new attribute, the network uses each provider's default.
+These are the values you can send:
 
-If a provider's table has rows for an attribute but [no row for the value](../overview/#a-value-without-a-row) that applies, the network leaves that provider out of `all_quotes`. If no provider remains, `GetQuote` fails ([When the network finds no quote](#when-the-network-finds-no-quote)).
+| Field                | Values                                                                 |
+|----------------------|------------------------------------------------------------------------|
+| `flow_type`          | `FLOW_TYPE_B2B`, `FLOW_TYPE_B2C`, `FLOW_TYPE_C2B`, `FLOW_TYPE_C2C`     |
+| `party_relationship` | `PARTY_RELATIONSHIP_FIRST_PARTY`, `PARTY_RELATIONSHIP_THIRD_PARTY`     |
 
-## Create the payment
+The quotes in the response have the rates for your payment type.
 
-Send the same `attributes` to `CreatePayment` as to `GetQuote`. The network does not copy them from the quote, even if you set `quote_id`. Without `attributes`, the network uses each provider's defaults ([Where a value comes from](../overview/#where-a-value-comes-from)).
+### Send the same `attributes` with `CreatePayment`
 
-The network computes the rate again when it creates the payment ([When the network locks the values](../overview/#when-the-network-locks-the-values)). The rate can differ from the quote if you send other values, or if the provider's table changed after `GetQuote`.
+Add the same `attributes` to your `CreatePaymentRequest`.
 
-If you set `quote_id` and the payment exceeds the band of that quote at the new rate, `CreatePayment` fails with [`REASON_AMOUNT_EXCEEDS_QUOTE_BAND`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentResponse-Failure-Reason). Retry with a smaller amount, or get a new quote from `GetQuote`.
+**The network does not copy `attributes` from the quote, even if you send `quote_id`**. If you leave `attributes` out of `CreatePayment`, the network treats the payment as if you gave no type. The rate of the payment can then be worse than the rate of your quote.
 
-## When the network finds no quote
+### Read the result
 
-`GetQuote` and `CreatePayment` fail with `REASON_QUOTE_NOT_FOUND` if no quote fits the request. Check `failure.cause`. The cause [`QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-QuoteNotFoundCause) means that a provider refuses one of the attribute values:
+`CreatePayment` returns the amounts of the payment. `UpdatePayment` with `Accepted` carries the final rate and amounts.
 
-| Your call                                         | Who refuses a value                                                             | What to do if your values are correct                     |
-|---------------------------------------------------|---------------------------------------------------------------------------------|-----------------------------------------------------------|
-| `GetQuote`, or `CreatePayment` without `quote_id` | Each provider with a quote available to you for the currency and payment method | Contact t-0                                               |
-| `CreatePayment` with `quote_id`                   | The provider of that quote                                                      | Call `GetQuote` with the same values for another provider |
-
-The cause does not name the attribute, so check each value in `attributes`. If a value is wrong, correct it and repeat the call. A failed `CreatePayment` creates no payment, so repeat it with the same `payment_client_id`. Under a new one, the network can pay the payment out twice.
-
-## When a provider rejects a value
-
-If the Payout Provider finds a wrong value that you declared, it rejects the payout. You receive `UpdatePayment` with `Failed` and the reason `REASON_REJECTED_BY_BENEFICIARY`. The same reason covers other rejections of the payout, so read `details`. It is free text, and the provider names the wrong attribute there, for example `flow_type`.
-
-The rejection ends the payment. Correct the value and send a new payment with a new `payment_client_id`. Under the old one, the network creates no new payment: it answers `Accepted` for the payment that failed, or fails the call with `AlreadyExists` if a value differs from the one it applied.
-
-## Flow diagram
+### The steps in a diagram
 
 ```mermaid
 sequenceDiagram
@@ -67,22 +107,57 @@ sequenceDiagram
     N-->>-PR: all_quotes
     PR->>+N: CreatePayment(quote_id, attributes)
     N-->>-PR: Accepted
-    Note over N: The Payout Provider checks the values
-    alt Every value is correct
+    Note over N: The Payout Provider checks the payment type
+    alt The type is right
         N->>PR: UpdatePayment(Confirmed)
-    else A value is wrong
+    else The type is wrong
         N->>PR: UpdatePayment(Failed, REASON_REJECTED_BY_BENEFICIARY, details)
         PR->>+N: CreatePayment(new payment_client_id, corrected attributes)
         N-->>-PR: Accepted
     end
 ```
 
-## What you see
+## API errors and how to fix them
 
-`GetQuote` returns the rate and amounts of each quote. `CreatePayment` returns the amounts of the payment. After a manual AML approval, the amount that you fixed in the request stays, and the other one can change. `UpdatePayment` with `Accepted` carries the final rate and amounts. You do not see the provider's rate or its table.
+### `InvalidArgument`
+
+**Why:** You sent `FLOW_TYPE_UNSPECIFIED`, `PARTY_RELATIONSHIP_UNSPECIFIED`, or a number that is not in the list of values.
+
+**Fix:** Send a value from the table in [Send `attributes` with `GetQuote`](#send-attributes-with-getquote). If you do not know a value, leave that field out.
+
+### `REASON_QUOTE_NOT_FOUND` with cause `QUOTE_NOT_FOUND_CAUSE_ATTRIBUTE_VALUE_NOT_ACCEPTED`
+
+You find the cause in `failure.cause`, on `GetQuote` and on `CreatePayment`.
+
+**Why:** A provider does not accept the type of payment you sent. The error does not say which of the two values the provider refused.
+
+**Fix:**
+
+1. Check both values in `attributes`. If one is wrong, correct it and send the call again.
+2. If both are right and you sent `quote_id` with `CreatePayment`: the provider of that quote does not accept your payment type. Call `GetQuote` with the same `attributes` to get a quote from another provider.
+3. If both are right and you sent no `quote_id`: no provider available to you accepts your payment type. Contact t-0.
+
+After this error, send `CreatePayment` again with the same `payment_client_id`. The failed call created no payment. If you use a new `payment_client_id`, the network can pay out twice.
+
+### `REASON_AMOUNT_EXCEEDS_QUOTE_BAND` on `CreatePayment`
+
+**Why:** Each quote has a maximum amount. The rate of your payment is worse than the rate of your quote, so the payment now costs more USDT than the quote allows. This happens if you sent different `attributes` to `GetQuote` and to `CreatePayment`, or if the provider changed its prices after your quote.
+
+**Fix:**
+
+1. Check that you send the same `attributes` in both calls.
+2. Call `GetQuote` again for a new quote, or send a smaller amount.
+
+### `UpdatePayment` with `Failed` and `REASON_REJECTED_BY_BENEFICIARY`
+
+**Why:** The Payout Provider rejected the payment. One possible cause is a wrong payment type, or a type that the provider does not accept. Read `details`: if the type is the cause, the provider names the field there, for example `flow_type`.
+
+**Fix:** Correct the value and send a new payment with a new `payment_client_id`.
+
+The old `payment_client_id` belongs to the failed payment. If you use it again, the network does not create a payment. It answers `Accepted` for the failed payment, or it answers `AlreadyExists` if your `attributes` are different from the first call.
 
 ## Reference
 
 - [`PaymentAttributes`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-PaymentAttributes), [`GetQuoteRequest`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-GetQuoteRequest), [`CreatePaymentRequest`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentRequest).
 - Values: [`FlowType`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-FlowType), [`PartyRelationship`](../../../integration-guidance/api-reference/common_payment_attribute/#tzero-v1-common-PartyRelationship).
-- Failure: [`UpdatePaymentRequest.Failed`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdatePaymentRequest-Failed).
+- Errors: [`QuoteNotFoundCause`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-QuoteNotFoundCause), [`CreatePaymentResponse.Failure.Reason`](../../../integration-guidance/api-reference/payment_network/#tzero-v1-payment-CreatePaymentResponse-Failure-Reason), [`UpdatePaymentRequest.Failed`](../../../integration-guidance/api-reference/payment_provider/#tzero-v1-payment-UpdatePaymentRequest-Failed).
