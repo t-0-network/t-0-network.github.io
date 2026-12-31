@@ -1,87 +1,197 @@
 ---
 weight: 228
-title: "Pricing for Payout Providers"
-description: "The table a Payout Provider agrees on with t-0, and the checks it runs on each payout."
+title: "Attribute Pricing for Payout Providers"
+description: "Charge a different rate for each type of payment: fill in a price table, update your integration, and send the table to t-0."
 icon: "article"
 date: "2026-12-01T00:00:00+00:00"
-lastmod: "2026-12-01T00:00:00+00:00"
+lastmod: "2026-12-29T00:00:00+00:00"
 draft: false
 toc: true
 ---
 
-As a Payout Provider, you agree with t-0 on a percent for each kind of payment, and you check the values that each payout declares. [Pricing Overview](../overview/) explains how the network picks the values.
+You can charge a different rate for each type of payment. For example, you can charge more when a person pays another person than when a business pays a business. You can also refuse a type of payment.
 
-## Agree on a table
+Today you have one rate for all payments in a band. That rate has to be safe for the riskiest payment you accept. With this optional feature, a lower-risk payment can get a better rate from you.
 
-Agree with t-0 on a table for each pay-out currency: a percent for each value that you accept, and one default for each attribute that has rows. t-0 enters the table into the network. A change to your table applies to the quotes and payments that the network creates after the change ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+## How it works
 
-The network applies your default to each payment that declares no value for the attribute. Pick a default whose percent you accept for any such payment. To refuse a value of an attribute in your table, leave out the row of that value ([A value without a row](../overview/#a-value-without-a-row)). To accept any value of an attribute with no adjustment, leave out all its rows ([An attribute without rows](../overview/#an-attribute-without-rows)).
+1. You fill in a price table. It has a percentage for each type of payment.
+2. You send the table to t-0, and t-0 enters it into the network.
+3. You publish your quotes as you do today. Nothing changes there.
+4. For each payment, the network changes your rate by the percentage for that type of payment.
+5. The network sends you the rate it used and the type of the payment in the `PayOut` request. You check that the type is true.
 
-t-0 adds a row for a new attribute or value after you upgrade to a release of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach) that includes it. An older release cannot read that value in `payout_rate`.
+## What you need to do
 
-## How the network computes your rate
+Follow these three steps:
 
-The network computes your rate for a payout with this formula:
+1. [Fill in your price table.](#step-1-fill-in-your-price-table)
+2. [Update your integration.](#step-2-update-your-integration)
+3. [Send your price table to t-0.](#step-3-send-your-price-table-to-t-0)
 
-```
-adjusted rate = published rate × (1 − sum of percents / 100)
-```
+## Step 1. Fill in your price table
 
-The network rounds the adjusted rate down to 6 decimal places. The adjustments do not change `fix`.
+You need one table for each currency you pay out.
 
-For the [example table](../overview/#example) and a published BRL rate of 5.200000, the network computes these rates:
+The network describes a payment with two details: the **flow type** and the **party relationship**. Your table has one row for each option.
 
-| Values that apply                    | Sum of percents | Your rate (`payout_rate.rate`) |
-|--------------------------------------|----------------:|-------------------------------:|
-| B2C (default), third party (default) |         +0.40 % |                       5.179200 |
-| B2B, third party (default)           |         +0.10 % |                       5.194800 |
-| B2B, first party                     |          0.00 % |                       5.200000 |
+Start from this empty table:
 
-The percents add up and do not compound: +0.30 % and +0.10 % give 5.20 × (1 − 0.40 / 100) = 5.179200. Compounding these percents would give 5.179215.
+| Detail             | Option      | Meaning                                              | Do you accept it? | Percentage | Default? |
+|--------------------|-------------|------------------------------------------------------|-------------------|-----------:|----------|
+| Flow type          | B2B         | A business pays a business.                          |                   |            |          |
+| Flow type          | B2C         | A business pays a consumer.                          |                   |            |          |
+| Flow type          | C2B         | A consumer pays a business.                          |                   |            |          |
+| Flow type          | C2C         | A consumer pays a consumer.                          |                   |            |          |
+| Party relationship | First party | The sender and the receiver are the same person or company. |             |            |          |
+| Party relationship | Third party | The sender and the receiver are different people or companies. |          |            |          |
 
-A published rate of 0.306512 at +0.40 % gives 0.305285952, and the network rounds it down to 0.305285.
+Fill in the three empty columns as follows.
 
-## What you receive
+### Column "Do you accept it?"
 
-`PayoutRequest.payout_rate` carries the rate of the payout:
+Write yes or no in each row.
 
-| Field        | Holds                                                                                                                                          |
-|--------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `rate`       | Your published rate after the adjustments. Without adjustments, it equals the rate of your quote.                                              |
-| `fix`        | The `fix` of your quote. The adjustments do not change it.                                                                                    |
-| `attributes` | One entry for each attribute of your table: the value that applied and its percent, a percent of zero included. Empty if you had no table for the pay-out currency when the network created the payment. |
+If you write no, the network does not send you a payment that the requester marks as that type. A payment without a type can still reach you. [Part 3](#part-3-check-the-type-of-each-payment) shows you how to reject it.
 
-The network sends no entry for an attribute without rows in your table. To receive the value of such an attribute and keep your rate unchanged, agree with t-0 on a row at 0.00 % for each value of the attribute, and on a default. The network sends an entry with the value, and you can check it.
+### Column "Percentage"
 
-`payout_rate` does not carry your published rate. Look it up by `PayoutRequest.client_quote_id` in the quotes you published.
+For each row with a yes, write the percentage that the network adds to your price.
 
-For the row "B2B, third party (default)" of the example, `payout_rate` holds:
+| You write | Name      | Effect                                                   |
+|-----------|-----------|----------------------------------------------------------|
+| `+0.30`   | surcharge | You pay out 0.30 % less pay-out currency for each USDT.  |
+| `0.00`    |           | You pay out at the rate of your quote.                   |
+| `-0.20`   | discount  | You pay out 0.20 % more pay-out currency for each USDT.  |
 
-| Field           | Value                                                            |
-|-----------------|------------------------------------------------------------------|
-| `rate`          | 5.194800                                                         |
-| `fix`           | the `fix` of your quote                                          |
-| `attributes[0]` | `flow_type`: `FLOW_TYPE_B2B`, `percent`: 0.00                    |
+A percentage can have up to 2 decimal places. It has to be above −100 and below 100.
+
+A payment has one flow type and one party relationship. The network adds the two percentages together. For example, +0.30 for B2C and +0.10 for third party make +0.40 for a B2C third-party payment.
+
+This works the same for two surcharges, two discounts, or one of each:
+
+| Flow type | Party relationship | Total |
+|----------:|-------------------:|------:|
+|     +0.30 |              +0.10 | +0.40 |
+|     −0.20 |              −0.10 | −0.30 |
+|     +0.30 |              −0.20 | +0.10 |
+
+### Column "Default?"
+
+A requester does not have to tell the network the type of a payment. For those payments, the network uses your default rate.
+
+Mark one row of the flow type as the default. Mark one row of the party relationship as the default.
+
+**Choose the row with your highest percentage as the default.** You know nothing about a payment without a type, so charge it your safest price.
+
+### A filled-in example
+
+This provider pays out BRL:
+
+| Detail             | Option      | Do you accept it? | Percentage | Default? |
+|--------------------|-------------|-------------------|-----------:|----------|
+| Flow type          | B2B         | yes               |       0.00 |          |
+| Flow type          | B2C         | yes               |      +0.30 | default  |
+| Flow type          | C2B         | no                |            |          |
+| Flow type          | C2C         | no                |            |          |
+| Party relationship | First party | yes               |       0.00 |          |
+| Party relationship | Third party | yes               |      +0.10 | default  |
+
+The rate of this provider's quote is 5.20 BRL for 1 USDT. These are the rates the provider pays out at:
+
+| The requester says the payment is | The network uses                         | Total percentage | Rate   |
+|-----------------------------------|------------------------------------------|-----------------:|-------:|
+| B2B, first party                  | B2B, first party                         |             0.00 | 5.2000 |
+| B2B                               | B2B, and the default third party         |            +0.10 | 5.1948 |
+| nothing                           | The defaults: B2C, third party           |            +0.40 | 5.1792 |
+| C2C                               | Nothing. This provider does not accept C2C, so it does not get the payment. | | |
+
+## Step 2. Update your integration
+
+Do this before you send your table to t-0. It has three parts.
+
+### Part 1. Upgrade the SDK
+
+Upgrade to a release of the [t-0 SDK](../../../integration-guidance/introduction/#sdk---recommended-integration-approach) that has the `payout_rate` field.
+
+If your server receives JSON, make sure it ignores fields it does not know.
+
+### Part 2. Read `payout_rate` in the `PayOut` request
+
+Each `PayOut` request has a `payout_rate` field. It has three parts:
+
+| Field        | Content                                                                                         |
+|--------------|-------------------------------------------------------------------------------------------------|
+| `rate`       | Your rate for this payment, after the percentages.                                              |
+| `fix`        | The `fix` of your quote. The percentages do not change it.                                      |
+| `attributes` | The type of the payment. It has one entry for each detail in your table: one for the flow type and one for the party relationship. Each entry has the option and its percentage. |
+
+For a B2B third-party payment in the example above, `payout_rate` looks like this:
+
+| Field           | Value                                                                   |
+|-----------------|-------------------------------------------------------------------------|
+| `rate`          | 5.194800                                                                |
+| `fix`           | the `fix` of your quote                                                 |
+| `attributes[0]` | `flow_type`: `FLOW_TYPE_B2B`, `percent`: 0.00                           |
 | `attributes[1]` | `party_relationship`: `PARTY_RELATIONSHIP_THIRD_PARTY`, `percent`: 0.10 |
 
-## Check the values
+The `amount` field of the `PayOut` request is the amount you pay out, as it is today.
 
-Before you answer the `PayOut`, compare each value in `attributes` with your default for that attribute. Use the table that was in force when the network created the payment.
+### Part 3. Check the type of each payment
 
-- **The value differs from your default.** The Payout Requester declared it. Check it against the payment data, such as the travel rule data.
-- **The value equals your default.** Treat it as your own assumption. `payout_rate` does not show whether the Payout Requester declared it.
+The network does not check the type of a payment. **You have to check it.** If you do not, a requester can say B2B for a consumer payment and get your B2B price.
 
-To check the flow type, compare it with the person types of the originator and the beneficiary in the travel rule data, following the mapping in [Attributes and values](../overview/#attributes-and-values).
+Do this check for each `PayOut` request, before you answer.
 
-If a declared value is wrong, answer the `PayOut` with `Failed` and name the attribute in `details`, for example `flow_type`. The network fails the payment and passes `details` on to the Payout Requester. For what the network checks, see [Who checks a value](../overview/#who-checks-a-value).
+1. **Find the real type of the payment in `travel_rule_data`.**
+   - Flow type: look at the originator and the beneficiary. A legal person is a business. A natural person is a consumer.
+   - Party relationship: are the originator and the beneficiary the same person or company?
+2. **If the real type is one you do not accept, reject the payment.** Answer the `PayOut` with `Failed`. Do this also if the requester gave no type.
+3. **Compare the real type with each entry in `payout_rate.attributes`.**
+   - The option matches the real type: this entry is fine.
+   - The option does not match, and the option is not your default: the requester gave a wrong type. Answer the `PayOut` with `Failed`. Write the name of the wrong field in `details`, for example `flow_type`.
+   - The option does not match, and the option equals your default: the requester may not have told the network anything. Do not reject the payment for a wrong type. Your normal acceptance and compliance checks still apply.
 
-## After a manual AML approval
+If all entries are fine, answer the `PayOut` as you do today.
 
-After a manual AML check, you approve the payment with `CompleteManualAmlCheck`. The network sends no second `PayOut`. Pay out only if the network answers with `Approved`, and pay out its `pay_out_amount`. The network can answer with `Rejected` after your approval, for example if you have no live quote that fits the payment.
+If you answer `Failed`, the network fails the payment. The requester sees your `details` and can send a new payment with the right type.
 
-`Approved` carries a new `payout_rate`. The network takes the rate and `fix` of the quote that `pay_out_client_quote_id` names, which can differ from the quote of the `PayOut`. It applies the percents of the payment with the same [formula](#how-the-network-computes-your-rate). The `attributes` stay the same as in the `PayOut`, even if t-0 changes your table during the check ([When the network locks the values](../overview/#when-the-network-locks-the-values)).
+## Step 3. Send your price table to t-0
 
-## Flow diagram
+Send your table to t-0, one table for each currency.
+
+t-0 enters the table into the network. From that moment, the network uses your table for new quotes and new payments.
+
+You cannot enter or edit the table yourself. There is no API call and no dashboard page for it.
+
+## How the network calculates your rate
+
+```
+your rate = rate of your quote × (1 − total percentage / 100)
+```
+
+The network rounds the result down to 6 decimal places.
+
+Example: the rate of your quote is 5.200000 and the total percentage is +0.40.
+
+```
+5.200000 × (1 − 0.40 / 100) = 5.179200
+```
+
+The network adds the percentages first and applies the total once. It does not apply them one after the other.
+
+## After a manual AML check
+
+After the check, you approve the payment with `CompleteManualAmlCheck`. The network answers with `Approved` or `Rejected`.
+
+- **`Approved`:** Pay out the `pay_out_amount` in the answer. The answer has a new `payout_rate`.
+- **`Rejected`:** Do not pay out. This can happen after your approval, for example if you have no live quote that fits the payment.
+
+The network sends no second `PayOut` request.
+
+The new `payout_rate` uses the rate of your current quote, the quote that `pay_out_client_quote_id` names. The `attributes` and their percentages are the same as in the first `PayOut`. They stay the same even if you changed your price table during the check.
+
+## The steps in a diagram
 
 ```mermaid
 sequenceDiagram
@@ -90,10 +200,10 @@ sequenceDiagram
 
     autonumber
     N->>PP: PayOut(payout_rate)
-    Note over PP: Check each value that differs<br>from your default
-    alt Every value is correct
+    Note over PP: Check the type against<br>travel_rule_data
+    alt The type is fine
         PP-->>N: Accepted
-    else A value is wrong
+    else The type is wrong or not accepted
         PP-->>N: Failed(details)
         Note over N: The network fails the payment<br>and tells the Payout Requester
     else A manual AML check is needed
